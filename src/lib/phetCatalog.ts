@@ -154,8 +154,31 @@ export function getPhetBySlug(slug?: string | null): PhetSim | null {
   return PHET_CATALOG.find((s) => s.slug === slug) ?? null;
 }
 
+const VERIFIED_PHET_URLS: Record<string, string> = {
+  "projectile-motion": "https://phet.colorado.edu/sims/html/projectile-motion/latest/projectile-motion_all.html?locale=en",
+  "forces-and-motion-basics": "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_all.html?locale=en",
+  "energy-skate-park": "https://phet.colorado.edu/sims/html/energy-skate-park/latest/energy-skate-park_all.html?locale=en",
+  "ohms-law": "https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_all.html?locale=en",
+  "circuit-construction-kit-dc": "https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html?locale=en",
+  "charges-and-fields": "https://phet.colorado.edu/sims/html/charges-and-fields/latest/charges-and-fields_all.html?locale=en",
+  "faradays-law": "https://phet.colorado.edu/sims/html/faradays-law/latest/faradays-law_all.html?locale=en",
+  "gravity-and-orbits": "https://phet.colorado.edu/sims/html/gravity-and-orbits/latest/gravity-and-orbits_all.html?locale=en",
+  "hookes-law": "https://phet.colorado.edu/sims/html/hookes-law/latest/hookes-law_all.html?locale=en",
+  "pendulum-lab": "https://phet.colorado.edu/sims/html/pendulum-lab/latest/pendulum-lab_all.html?locale=en",
+  "wave-on-a-string": "https://phet.colorado.edu/sims/html/wave-on-a-string/latest/wave-on-a-string_all.html?locale=en",
+  "wave-interference": "https://phet.colorado.edu/sims/html/wave-interference/latest/wave-interference_all.html?locale=en",
+  "geometric-optics": "https://phet.colorado.edu/sims/html/geometric-optics/latest/geometric-optics_all.html?locale=en",
+  "states-of-matter": "https://phet.colorado.edu/sims/html/states-of-matter/latest/states-of-matter_all.html?locale=en",
+  "gas-properties": "https://phet.colorado.edu/sims/html/gas-properties/latest/gas-properties_all.html?locale=en",
+  "balancing-chemical-equations": "https://phet.colorado.edu/sims/html/balancing-chemical-equations/latest/balancing-chemical-equations_all.html?locale=en",
+  "ph-scale": "https://phet.colorado.edu/sims/html/ph-scale/latest/ph-scale_all.html?locale=en",
+  "build-an-atom": "https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_all.html?locale=en",
+  "graphing-quadratics": "https://phet.colorado.edu/sims/html/graphing-quadratics/latest/graphing-quadratics_all.html?locale=en",
+  "plinko-probability": "https://phet.colorado.edu/sims/html/plinko-probability/latest/plinko-probability_all.html?locale=en"
+};
+
 export function getPhetEmbedUrl(slug: string): string {
-  return `[https://phet.colorado.edu/sims/html/$](https://phet.colorado.edu/sims/html/$){slug}/latest/${slug}_en.html`;
+  return VERIFIED_PHET_URLS[slug] ?? `https://phet.colorado.edu/sims/html/${slug}/latest/${slug}_all.html?locale=en`;
 }
 
 export function matchPhetFromText(text: string): PhetSim | null {
