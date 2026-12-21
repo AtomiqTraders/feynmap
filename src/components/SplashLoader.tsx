@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const CODE_LINES = [
   'print("hello world")',
@@ -16,19 +16,28 @@ export function SplashLoader({
   const [progress, setProgress] = useState(6);
   const [visible, setVisible] = useState(true);
   const [typedChars, setTypedChars] = useState(0);
+  const finishedRef = useRef(false);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   const dismiss = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     setVisible(false);
-    onDone?.();
-  }, [onDone]);
+    onDoneRef.current?.();
+  }, []);
 
   useEffect(() => {
+    finishedRef.current = false;
     const start = performance.now();
     const duration = 2200;
     let raf = 0;
     let hideTimer = 0;
 
+    const fallbackTimer = window.setTimeout(dismiss, duration + 600);
+
     const tick = (now: number) => {
+      if (finishedRef.current) return;
       const t = Math.min(1, (now - start) / duration);
       const eased = t < 0.85 ? t / 0.85 : 1;
       const nextProgress = Math.min(100, Math.round(6 + eased * 94));
@@ -52,6 +61,7 @@ export function SplashLoader({
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(hideTimer);
+      window.clearTimeout(fallbackTimer);
     };
   }, [dismiss]);
 
