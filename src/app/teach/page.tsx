@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Cpu,
   Lightbulb,
   Loader2,
   RotateCcw,
@@ -80,7 +79,6 @@ function TeachStudioInner() {
 
   const attempts = turns.filter((t) => t.role === "student").length;
   const masteryScore = latestResult?.masteryScore ?? (session.repairedIds.includes(node.id) ? 95 : 0);
-  const activeEngine = latestResult?.modelUsed || "groq -> gemini failover ready";
 
   const resetThread = () => {
     setTurns([]);
@@ -144,10 +142,6 @@ function TeachStudioInner() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[10px] font-bold text-[var(--ink-muted)]">
-            <Cpu className="h-3 w-3 text-[#B98EFF]" />
-            {activeEngine}
-          </span>
           <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
             Attempt {attempts} · Mastery {masteryScore}%
           </span>
@@ -269,11 +263,6 @@ function TeachStudioInner() {
                         Milo
                       </span>
                       <div className="flex items-center gap-2">
-                        {turn.response?.modelUsed && (
-                          <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
-                            {turn.response.modelUsed}
-                          </span>
-                        )}
                         {turn.response && (
                           <span
                             className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
