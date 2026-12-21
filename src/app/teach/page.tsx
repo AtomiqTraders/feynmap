@@ -44,8 +44,9 @@ function buildGentleHint(expectedPrinciple: string): string {
 function TeachStudioInner() {
   const searchParams = useSearchParams();
   const requestedNodeId = searchParams.get("node");
-  const fromLearn = searchParams.get("from") === "learn";
-  const returnHref = fromLearn ? "/learn/roadmap" : "/map";
+  const fromParam = searchParams.get("from");
+  const fromLearn = fromParam === "learn" || fromParam === "build";
+  const returnHref = fromParam === "build" ? "/build/blueprint" : fromParam === "learn" ? "/learn/roadmap" : "/map";
 
   const [session, setSession] = useState<StudySession>(getDefaultSession);
   const [explanation, setExplanation] = useState("");
@@ -141,7 +142,7 @@ function TeachStudioInner() {
           className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          {fromLearn ? "Back to Roadmap" : "Back to Map"}
+          {fromParam === "build" ? "Back to Blueprint" : fromParam === "learn" ? "Back to Roadmap" : "Back to Map"}
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -356,7 +357,7 @@ function TeachStudioInner() {
                   href={returnHref}
                   className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
                 >
-                  {fromLearn ? "Back to Roadmap" : "See Updated Map"}
+                  {fromParam === "build" ? "Back to Blueprint" : fromParam === "learn" ? "Back to Roadmap" : "See Updated Map"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

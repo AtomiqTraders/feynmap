@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, GraduationCap, Loader2, Rocket, Sparkles, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { LearnBuildSwitch } from "@/components/LearnBuildSwitch";
 import {
   deleteLearnRoadmap, LEARNING_STARTERS, LearnMode, LearnRoadmap,
   loadLearnRoadmaps, saveLearnRoadmap, setActiveLearnRoadmapId,
@@ -61,6 +62,7 @@ export default function LearnAnythingPage() {
 
   return (
     <AppShell subtitle="Learn Anything" accent="teal" graphPaper>
+      <div className="mb-5"><LearnBuildSwitch active="learn" /></div>
       <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
           <div>
