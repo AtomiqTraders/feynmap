@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
@@ -66,61 +66,40 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const mountedRef = useRef(false);
-  const [pulseKey, setPulseKey] = useState(0);
-  const [tabPulse, setTabPulse] = useState(false);
-
-  const triggerLogoAnim = () => {
-    setPulseKey((k) => k + 1);
-    setTabPulse(true);
-  };
+  const [navigating, setNavigating] = useState(false);
 
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      return;
-    }
-    triggerLogoAnim();
-    const timer = window.setTimeout(() => setTabPulse(false), 540);
-    return () => window.clearTimeout(timer);
+    setNavigating(false);
   }, [pathname]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      {tabPulse && (
+      {/* Slim top sweep bar on tab transitions (no center modal) */}
+      {navigating && (
         <div
-          key={pulseKey}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/35"
+          className="fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-transparent"
         >
-          <div className="animate-feynmap-pop flex items-center gap-3 rounded-full border-[3px] border-[#FF7A1A] bg-[var(--bg-surface)] px-6 py-3 shadow-xl">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-              <path
-                d="M9 22L16 15.5L23 10"
-                stroke="#585D73"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                className="animate-feynmap-draw"
-              />
-              <circle cx="9" cy="22" r="4" fill="#FF7A1A" />
-              <circle cx="16" cy="15.5" r="3.4" fill="#2B3CF0" />
-              <circle cx="23" cy="10" r="3.6" fill="#2ECC71" />
-            </svg>
-            <span className="font-display text-base font-extrabold tracking-tight">feynmap</span>
-          </div>
+          <div className="animate-feynmap-sweep h-full w-1/3 rounded-full bg-[#FF7A1A]" />
         </div>
       )}
-      {/* Fluid Header: Phone -> Tablet -> Laptop -> TV */}
+
       <header className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 pt-3 pb-2.5 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex shrink-0 items-center gap-2 whitespace-nowrap leading-none">
+        <Link
+          href="/"
+          onClick={() => {
+            if (pathname !== "/") setNavigating(true);
+          }}
+          className="group flex shrink-0 items-center gap-2 whitespace-nowrap leading-none"
+        >
           <span className="font-display text-xl font-extrabold tracking-tight sm:text-3xl">
             feyn
             <span className="relative inline-block">
               map
-              <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#FF7A1A] align-super" />
+              <span className="animate-feynmap-dot ml-0.5 inline-block h-2 w-2 rounded-full bg-[#FF7A1A] align-super" />
             </span>
           </span>
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)] sm:px-2.5 sm:text-[11px]">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)] sm:px-2.5 sm:text-[11px]">
             {subtitle}
           </span>
         </Link>
@@ -129,6 +108,7 @@ export function AppShell({
           {pathname !== "/" && (
             <Link
               href="/"
+              onClick={() => setNavigating(true)}
               className="hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-bold transition hover:border-[var(--ink-primary)] sm:inline-flex"
             >
               Home
@@ -138,10 +118,9 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Fluid Framed Canvas */}
       <div className="mx-auto w-full max-w-[1520px] px-3 pb-24 sm:px-6 sm:pb-24 lg:px-8">
         <main
-          className={`min-h-[calc(100dvh-152px)] overflow-x-clip rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
+          className={`min-h-[calc(100dvh-152px)] overflow-x-clip rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 transition-colors duration-300 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
             FRAME_STYLES[accent]
           } ${graphPaper ? "bg-graph-paper" : ""}`}
         >
@@ -149,7 +128,6 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Fixed 5-Color Bottom Dock (Full-width mobile, sleek centered bar on large monitors) */}
       <nav
         aria-label="Primary navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2 pt-1.5 pb-2 backdrop-blur sm:px-6"
@@ -161,13 +139,15 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => { if (pathname !== item.href) triggerLogoAnim(); }}
-                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-transform active:scale-95 sm:flex-row sm:gap-2 sm:py-2.5 ${
+                onClick={() => {
+                  if (pathname !== item.href) setNavigating(true);
+                }}
+                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-all duration-200 active:scale-95 sm:flex-row sm:gap-2 sm:py-2.5 ${
                   item.bg
                 } ${item.text} ${
                   active
                     ? "-translate-y-1 shadow-md ring-2 ring-black/20 dark:ring-white/30"
-                    : "opacity-92 hover:opacity-100"
+                    : "opacity-92 hover:-translate-y-0.5 hover:opacity-100"
                 }`}
               >
                 {active && (

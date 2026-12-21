@@ -102,11 +102,18 @@ export default function HomePage() {
     <AppShell subtitle="Home" accent="ink" graphPaper>
       {/* Responsive Wordmark Banner */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b-[2.5px] border-[var(--ink-primary)] pb-2.5">
-        <div className="font-display text-4xl leading-none font-extrabold tracking-tighter sm:text-5xl lg:text-6xl">
-          feyn
-          <span className="relative inline-block">
-            map
-            <span className="ml-1 inline-block h-3 w-3 rounded-full bg-[#FF7A1A] align-super sm:h-4 sm:w-4" />
+        <div className="flex items-center gap-3 font-display text-4xl leading-none font-extrabold tracking-tighter sm:text-5xl lg:text-6xl">
+          <span>
+            feyn
+            <span className="relative inline-block">
+              map
+              <span className="animate-feynmap-dot ml-1 inline-block h-3 w-3 rounded-full bg-[#FF7A1A] align-super sm:h-4 sm:w-4" />
+            </span>
+          </span>
+          <span className="animate-feynmap-orb hidden items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 sm:inline-flex">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#2B3CF0]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#2ECC71]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FF7A1A]" />
           </span>
         </div>
 
