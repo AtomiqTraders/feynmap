@@ -59,19 +59,19 @@ const OAI_CFG: Record<Exclude<Provider, "gemini">, {
   url: string; env: string; text: readonly string[]; vision: readonly string[];
 }> = {
   groq: {
-    url: "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
+    url: "https://api.groq.com/openai/v1/chat/completions",
     env: "GROQ_API_KEY",
     text: GROQ_CASCADE,
     vision: ["qwen/qwen3.8-27b"],
   },
   nvidia: {
-    url: "[https://integrate.api.nvidia.com/v1/chat/completions](https://integrate.api.nvidia.com/v1/chat/completions)",
+    url: "https://integrate.api.nvidia.com/v1/chat/completions",
     env: "NVIDIA_API_KEY",
     text: ["nvidia/nemotron-3.5-lightning-30b-a3b"],
     vision: ["nvidia/nemotron-3.5-super-vl-120b-a12b"],
   },
   openrouter: {
-    url: "[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)",
+    url: "https://openrouter.ai/api/v1/chat/completions",
     env: "OPENROUTER_API_KEY",
     text: ["openrouter/free"],
     vision: ["openrouter/free"],
