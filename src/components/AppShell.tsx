@@ -46,9 +46,9 @@ const DOCK_ITEMS = [
     text: "text-[#181A2A]",
   },
   {
-    href: "/",
+    href: "/builder",
     top: "Hi",
-    label: "Home",
+    label: "Builder",
     bg: "bg-[#FFC119]",
     text: "text-[#181A2A]",
   },
@@ -84,7 +84,17 @@ export function AppShell({
           </span>
         </Link>
 
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          {pathname !== "/" && (
+            <Link
+              href="/"
+              className="rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+            >
+              Home
+            </Link>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* Fluid Framed Canvas */}
