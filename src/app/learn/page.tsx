@@ -10,6 +10,7 @@ import {
   loadLearnRoadmaps, setActiveLearnRoadmapId,
 } from "@/lib/learn";
 import { dismissBanner, runLearnJob, updateLearnDraft, useWorkspace } from "@/lib/workspaceStore";
+import { beginRouteOpen } from "@/lib/routeOpen";
 
 const SCHOOL_PRESETS = ["Class 1–5", "Class 6–8", "Class 9–10", "Class 11–12", "College / Uni"];
 const SCHOOL_DEPTHS = ["Core Basics", "Exam Ready", "Deep Intuition"];
@@ -57,7 +58,7 @@ export default function LearnAnythingPage() {
           {ws.learnStatus === "done" && ws.lastLearnId && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#14B8A6] bg-[var(--bg-surface)] px-4 py-3 text-xs">
               <span className="flex items-center gap-1.5 font-display font-extrabold text-[#0EA5A4]"><CheckCircle2 className="h-4 w-4 shrink-0" /> Roadmap ready: {ws.lastLearnTitle}</span>
-              <Link href={`/learn/roadmap?id=${encodeURIComponent(ws.lastLearnId)}`} onClick={() => dismissBanner("learn")} className="inline-flex items-center gap-1 rounded-full bg-[#14B8A6] px-3.5 py-1.5 font-display text-xs font-extrabold text-[#181A2A]">Open <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link href={`/learn/roadmap?id=${encodeURIComponent(ws.lastLearnId)}`} data-open-label={`Opening ${ws.lastLearnTitle}`} onClick={() => dismissBanner("learn")} className="inline-flex items-center gap-1 rounded-full bg-[#14B8A6] px-3.5 py-1.5 font-display text-xs font-extrabold text-[#181A2A]">Open <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           )}
 
@@ -113,7 +114,7 @@ export default function LearnAnythingPage() {
               <div className="space-y-2">
                 {roadmaps.map((rm) => (
                   <div key={rm.id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs hover:border-[#14B8A6]">
-                    <button type="button" onClick={() => { setActiveLearnRoadmapId(rm.id); router.push(`/learn/roadmap?id=${encodeURIComponent(rm.id)}`); }} className="min-w-0 flex-1 text-left">
+                    <button type="button" onClick={() => { beginRouteOpen(`Opening ${rm.topic}`, "#14B8A6"); setActiveLearnRoadmapId(rm.id); router.push(`/learn/roadmap?id=${encodeURIComponent(rm.id)}`); }} className="min-w-0 flex-1 text-left">
                       <p className="truncate font-display text-sm font-extrabold">{rm.topic}</p>
                       <p className="font-mono text-[10px] text-[var(--ink-muted)]">{rm.levelLabel} · {rm.completedStepIds.length}/{rm.steps.length} Milo verified</p>
                     </button>

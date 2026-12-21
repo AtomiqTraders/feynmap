@@ -10,6 +10,7 @@ import {
   loadBlueprints, setActiveBlueprintId,
 } from "@/lib/build";
 import { dismissBanner, runBuildJob, updateBuildDraft, useWorkspace } from "@/lib/workspaceStore";
+import { beginRouteOpen } from "@/lib/routeOpen";
 
 const LEVELS: BuildLevel[] = ["Beginner", "Intermediate", "Builder"];
 
@@ -49,7 +50,7 @@ export default function BuildPage() {
           {ws.buildStatus === "done" && ws.lastBuildId && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#14B8A6] bg-[var(--bg-surface)] px-4 py-3 text-xs">
               <span className="flex items-center gap-1.5 font-display font-extrabold text-[#0EA5A4]"><CheckCircle2 className="h-4 w-4 shrink-0" /> Blueprint ready: {ws.lastBuildTitle}</span>
-              <Link href={`/build/blueprint?id=${encodeURIComponent(ws.lastBuildId)}`} onClick={() => dismissBanner("build")} className="inline-flex items-center gap-1 rounded-full bg-[#14B8A6] px-3.5 py-1.5 font-display text-xs font-extrabold text-[#181A2A]">Open <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link href={`/build/blueprint?id=${encodeURIComponent(ws.lastBuildId)}`} data-open-label={`Opening ${ws.lastBuildTitle}`} onClick={() => dismissBanner("build")} className="inline-flex items-center gap-1 rounded-full bg-[#14B8A6] px-3.5 py-1.5 font-display text-xs font-extrabold text-[#181A2A]">Open <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           )}
 
@@ -86,7 +87,7 @@ export default function BuildPage() {
               <div className="space-y-2">
                 {saved.map((bp) => (
                   <div key={bp.id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs hover:border-[#14B8A6]">
-                    <button type="button" onClick={() => { setActiveBlueprintId(bp.id); router.push(`/build/blueprint?id=${encodeURIComponent(bp.id)}`); }} className="min-w-0 flex-1 text-left">
+                    <button type="button" onClick={() => { beginRouteOpen(`Opening ${bp.project}`, "#14B8A6"); setActiveBlueprintId(bp.id); router.push(`/build/blueprint?id=${encodeURIComponent(bp.id)}`); }} className="min-w-0 flex-1 text-left">
                       <p className="truncate font-display text-sm font-extrabold">{bp.project}</p>
                       <p className="font-mono text-[10px] text-[var(--ink-muted)]">{bp.level} · {bp.completedIds.length}/{bp.milestones.length} Milo verified</p>
                     </button>
