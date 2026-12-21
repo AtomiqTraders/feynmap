@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
+import { DockFluidOverlay } from "./DockFluidOverlay";
+import { useWorkspace } from "@/lib/workspaceStore";
 
 type AccentKey = "ink" | "orange" | "teal" | "green" | "blue" | "purple" | "yellow";
 
@@ -30,6 +32,7 @@ export function AppShell({ subtitle, accent = "ink", graphPaper = false, childre
   subtitle: string; accent?: AccentKey; graphPaper?: boolean; children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const ws = useWorkspace();
   const [navigating, setNavigating] = useState(false);
   const [pressedHref, setPressedHref] = useState<string | null>(null);
   const [frameFlashKey, setFrameFlashKey] = useState(0);
@@ -75,13 +78,39 @@ export function AppShell({ subtitle, accent = "ink", graphPaper = false, childre
       <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-1.5 pt-1.5 pb-2 backdrop-blur sm:px-6">
         <div className="mx-auto grid w-full max-w-3xl grid-cols-6 gap-1 sm:gap-2 lg:max-w-5xl">
           {DOCK_ITEMS.map((item) => {
-            const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) || (item.href === "/learn" && (pathname === "/build" || pathname.startsWith("/build/")));
+            const active =
+              pathname === item.href ||
+              (item.href !== "/" && pathname.startsWith(item.href + "/")) ||
+              (item.href === "/learn" && (pathname === "/build" || pathname.startsWith("/build/")));
             const isPressed = pressedHref === item.href;
+            const isWorking =
+              (item.href === "/check" && (ws.photoStatus === "reading" || ws.mapStatus === "building")) ||
+              (item.href === "/learn" && (ws.learnStatus === "building" || ws.buildStatus === "building")) ||
+              (item.href === "/teach" && Boolean(ws.teachBusyLabel));
+            const isReady =
+              !isWorking && (
+                (item.href === "/map" && ws.mapBanner) ||
+                (item.href === "/check" && ws.photoBanner) ||
+                (item.href === "/learn" && (ws.learnBanner || ws.buildBanner)) ||
+                (item.href === "/teach" && Boolean(ws.teachBanner))
+              );
             return (
-              <Link key={item.href} href={item.href} onClick={() => { setPressedHref(item.href); setFlashColor(item.flash); setFrameFlashKey((k) => k + 1); if (pathname !== item.href) setNavigating(true); }} className={`relative flex flex-col items-center justify-center rounded-2xl px-0.5 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 ${item.bg} ${item.text} ${isPressed ? "translate-y-0.5 scale-95 shadow-inner" : active ? "-translate-y-1.5 shadow-lg ring-2 ring-black/20 dark:ring-white/30" : "opacity-92 hover:-translate-y-1 hover:opacity-100"}`}>
-                {active && <span className="animate-feynmap-pill-dot h-1.5 w-1.5 rounded-full bg-current" />}
-                <span className="font-display text-xs leading-none font-extrabold sm:text-base">{item.top}</span>
-                <span className="mt-0.5 text-[9px] leading-none font-bold tracking-tight sm:mt-0 sm:text-xs">{item.label}</span>
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => { setPressedHref(item.href); setFlashColor(item.flash); setFrameFlashKey((k) => k + 1); if (pathname !== item.href) setNavigating(true); }}
+                className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl px-0.5 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 ${item.bg} ${item.text} ${isPressed ? "translate-y-0.5 scale-95 shadow-inner" : isWorking ? "-translate-y-1.5 shadow-lg ring-2 ring-[#181A2A]/75 dark:ring-white/90 opacity-100" : active ? "-translate-y-1.5 shadow-lg ring-2 ring-black/20 dark:ring-white/30" : "opacity-92 hover:-translate-y-1 hover:opacity-100"}`}
+              >
+                {isWorking && <DockFluidOverlay href={item.href} />}
+                {isReady && (
+                  <span className="absolute top-1 right-1 z-20 flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-90" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#181A2A] ring-1 ring-white dark:bg-white dark:ring-[#181A2A]" />
+                  </span>
+                )}
+                {active && <span className="animate-feynmap-pill-dot relative z-10 h-1.5 w-1.5 rounded-full bg-current" />}
+                <span className="relative z-10 font-display text-xs leading-none font-extrabold sm:text-base">{item.top}</span>
+                <span className="relative z-10 mt-0.5 text-[9px] leading-none font-bold tracking-tight sm:mt-0 sm:text-xs">{item.label}</span>
               </Link>
             );
           })}
