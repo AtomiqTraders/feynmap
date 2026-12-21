@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const CODE_LINES = [
   'print("hello world")',
@@ -13,44 +13,53 @@ export function SplashLoader({
 }: {
   onDone?: () => void;
 }) {
-  const [progress, setProgress] = useState(12);
+  const [progress, setProgress] = useState(6);
   const [visible, setVisible] = useState(true);
   const [typedChars, setTypedChars] = useState(0);
 
+  const dismiss = useCallback(() => {
+    setVisible(false);
+    onDone?.();
+  }, [onDone]);
+
   useEffect(() => {
     const start = performance.now();
-    const duration = 950;
+    const duration = 2200;
     let raf = 0;
+    let hideTimer = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const nextProgress = Math.min(100, Math.round(12 + eased * 88));
+      const eased = t < 0.85 ? t / 0.85 : 1;
+      const nextProgress = Math.min(100, Math.round(6 + eased * 94));
       setProgress(nextProgress);
 
-      const activeLine = CODE_LINES[Math.min(CODE_LINES.length - 1, Math.floor(t * CODE_LINES.length))];
+      const activeLine =
+        CODE_LINES[Math.min(CODE_LINES.length - 1, Math.floor(t * CODE_LINES.length))];
       const lineProgress = (t * CODE_LINES.length) % 1;
-      setTypedChars(Math.max(1, Math.round(activeLine.length * Math.min(1, lineProgress * 1.35 + 0.2))));
+      setTypedChars(
+        Math.max(1, Math.round(activeLine.length * Math.min(1, lineProgress * 1.2 + 0.15)))
+      );
 
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        window.setTimeout(() => {
-          setVisible(false);
-          onDone?.();
-        }, 120);
+        hideTimer = window.setTimeout(dismiss, 240);
       }
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [onDone]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(hideTimer);
+    };
+  }, [dismiss]);
 
   if (!visible) return null;
 
   const lineIndex = Math.min(
     CODE_LINES.length - 1,
-    Math.floor(((progress - 12) / 88) * CODE_LINES.length)
+    Math.floor(((progress - 6) / 94) * CODE_LINES.length)
   );
   const currentLine = CODE_LINES[Math.max(0, lineIndex)];
   const visibleCode = currentLine.slice(0, typedChars);
@@ -60,10 +69,23 @@ export function SplashLoader({
       aria-label="Loading FeynMap"
       className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#191D2E] px-6 py-10 text-[#F5F4F0]"
     >
-      <div className="flex flex-col items-center gap-3 pt-4">
+      <div className="flex w-full max-w-4xl items-center justify-between">
+        <span className="font-mono text-[11px] uppercase tracking-widest text-[#A7AEC9]">
+          Boot Sequence
+        </span>
+        <button
+          type="button"
+          onClick={dismiss}
+          className="rounded-full border border-[#353D5E] bg-[#22273D] px-3.5 py-1 font-mono text-xs font-bold text-[#F5F4F0] transition hover:border-[#FF7A1A] hover:text-[#FF7A1A]"
+        >
+          Skip →
+        </button>
+      </div>
+
+      <div className="flex flex-col items-center gap-3">
         <svg
-          width="124"
-          height="112"
+          width="136"
+          height="118"
           viewBox="0 0 120 112"
           fill="none"
           className="text-[#A7AEC9]"
@@ -95,10 +117,9 @@ export function SplashLoader({
           T = 2&pi;&radic;(L/g)
         </p>
 
-        {/* Quick coding typewriter strip */}
-        <div className="mt-1 flex items-center gap-2 rounded-xl border border-[#353D5E] bg-[#22273D] px-3.5 py-2 font-mono text-xs text-[#F5F4F0] shadow-sm">
+        <div className="mt-1 flex min-w-[260px] items-center gap-2 rounded-xl border border-[#353D5E] bg-[#22273D] px-4 py-2.5 font-mono text-xs text-[#F5F4F0] shadow-sm">
           <span className="text-[#2ECC71]">&gt;_</span>
-          <span>{visibleCode}</span>
+          <span className="flex-1">{visibleCode}</span>
           <span className="animate-feynmap-cursor inline-block h-3.5 w-1.5 bg-[#FF7A1A]" />
         </div>
       </div>
