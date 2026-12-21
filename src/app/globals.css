@@ -117,3 +117,40 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes feynmap-logo-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(6px);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+@keyframes feynmap-path-draw {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-feynmap-pop {
+  animation: feynmap-logo-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-feynmap-draw {
+  stroke-dasharray: 48;
+  animation: feynmap-path-draw 420ms ease-out forwards;
+}

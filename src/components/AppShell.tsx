@@ -67,15 +67,21 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const mountedRef = useRef(false);
+  const [pulseKey, setPulseKey] = useState(0);
   const [tabPulse, setTabPulse] = useState(false);
+
+  const triggerLogoAnim = () => {
+    setPulseKey((k) => k + 1);
+    setTabPulse(true);
+  };
 
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true;
       return;
     }
-    setTabPulse(true);
-    const timer = window.setTimeout(() => setTabPulse(false), 340);
+    triggerLogoAnim();
+    const timer = window.setTimeout(() => setTabPulse(false), 540);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
@@ -83,17 +89,24 @@ export function AppShell({
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       {tabPulse && (
         <div
+          key={pulseKey}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/45 backdrop-blur-[1px] transition-opacity"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/35"
         >
-          <div className="flex items-center gap-3 rounded-full border-[3px] border-[#FF7A1A] bg-[var(--bg-surface)] px-5 py-2.5 shadow-lg">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" className="animate-pulse">
-              <path d="M9 22L16 15.5L23 10" stroke="#585D73" strokeWidth="2.4" strokeLinecap="round" />
-              <circle cx="9" cy="22" r="3.8" fill="#FF7A1A" />
-              <circle cx="16" cy="15.5" r="3.3" fill="#2B3CF0" />
-              <circle cx="23" cy="10" r="3.5" fill="#2ECC71" />
+          <div className="animate-feynmap-pop flex items-center gap-3 rounded-full border-[3px] border-[#FF7A1A] bg-[var(--bg-surface)] px-6 py-3 shadow-xl">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <path
+                d="M9 22L16 15.5L23 10"
+                stroke="#585D73"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                className="animate-feynmap-draw"
+              />
+              <circle cx="9" cy="22" r="4" fill="#FF7A1A" />
+              <circle cx="16" cy="15.5" r="3.4" fill="#2B3CF0" />
+              <circle cx="23" cy="10" r="3.6" fill="#2ECC71" />
             </svg>
-            <span className="font-display text-sm font-extrabold tracking-tight">feynmap</span>
+            <span className="font-display text-base font-extrabold tracking-tight">feynmap</span>
           </div>
         </div>
       )}
@@ -148,6 +161,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => { if (pathname !== item.href) triggerLogoAnim(); }}
                 className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-transform active:scale-95 sm:flex-row sm:gap-2 sm:py-2.5 ${
                   item.bg
                 } ${item.text} ${
