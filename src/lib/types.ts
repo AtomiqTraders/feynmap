@@ -13,6 +13,7 @@ export interface PrereqNode {
   transferProblem: string; // Fresh check Milo attempts using only what you teach
   expectedPrinciple: string; // Core rule Milo must learn to pass
   sandboxType?: SandboxType;
+  videoQuery?: string;
 }
 
 export interface PrereqEdge {

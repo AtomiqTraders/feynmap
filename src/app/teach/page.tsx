@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { VideoResources } from "@/components/VideoResources";
 import {
   getDefaultSession,
   loadSession,
@@ -137,6 +138,10 @@ function TeachStudioInner() {
               {node.transferProblem}
             </p>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <VideoResources node={node} subject={session.diagnosis.subject} collapsible />
         </div>
       </section>
 

@@ -24,7 +24,8 @@ Return STRICT JSON matching this exact shape:
       "misconception": "string or null if mastered",
       "miloBelief": "1 sentence in first-person showing how Milo (a confused novice student) currently misunderstands this node",
       "transferProblem": "A short, brand-new concrete mini-problem testing strictly this node's principle",
-      "expectedPrinciple": "1 concise sentence stating the core principle required to pass the transferProblem"
+      "expectedPrinciple": "1 concise sentence stating the core principle required to pass the transferProblem",
+      "videoQuery": "4-6 word focused YouTube tutorial search query for this exact concept"
     }
   ],
   "edges": [

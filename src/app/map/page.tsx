@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { VideoResources } from "@/components/VideoResources";
 import { PrerequisiteCanvas } from "@/components/PrerequisiteCanvas";
 import { getDefaultSession, getEffectiveStatus, loadSession, StudySession } from "@/lib/session";
 
@@ -138,6 +139,8 @@ export default function MapPage() {
                 </span>
                 {diagnosis.cognitiveLoadNote}
               </div>
+
+              <VideoResources node={selectedNode} subject={diagnosis.subject} />
             </div>
 
             <div className="mt-6 space-y-2.5">
