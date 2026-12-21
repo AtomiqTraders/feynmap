@@ -11,12 +11,13 @@ import {
   FlaskConical,
   Loader2,
   Play,
+  RotateCcw,
   ShieldAlert,
   XCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { EVAL_CASES, EvalCase, FAILURE_MODES } from "@/lib/evalCases";
-import { saveSession } from "@/lib/session";
+import { resetDemoState, saveSession } from "@/lib/session";
 import { DiagnosisResult } from "@/lib/types";
 
 interface LiveRunResult {
@@ -47,6 +48,7 @@ export default function EvalPage() {
     useState<(typeof DOMAINS)[number]>("All");
   const [runs, setRuns] = useState<Record<string, LiveRunResult>>({});
   const [batchRunning, setBatchRunning] = useState(false);
+  const [demoResetDone, setDemoResetDone] = useState(false);
 
   const visibleCases = EVAL_CASES.filter(
     (c) => domainFilter === "All" || c.domain === domainFilter
@@ -513,13 +515,28 @@ export default function EvalPage() {
               <FlaskConical className="h-3.5 w-3.5" />
               Ready to test your own custom misconception?
             </span>
-            <Link
-              href="/check"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7A1A] px-4 py-2 font-display text-xs font-extrabold text-[#181A2A]"
-            >
-              Try Live Checker
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  resetDemoState();
+                  setRuns({});
+                  setDemoResetDone(true);
+                  window.setTimeout(() => setDemoResetDone(false), 2000);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {demoResetDone ? "Demo State Cleared ✓" : "Reset Demo State"}
+              </button>
+              <Link
+                href="/check"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7A1A] px-4 py-2 font-display text-xs font-extrabold text-[#181A2A]"
+              >
+                Try Live Checker
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
       </div>

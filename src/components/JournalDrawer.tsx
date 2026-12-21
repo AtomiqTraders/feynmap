@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookMarked, Download, Trash2, X } from "lucide-react";
+import { BookMarked, Download, RotateCcw, Trash2, X } from "lucide-react";
 import {
   activateJournalSession,
   deleteJournalEntry,
   loadJournal,
+  resetDemoState,
   StudySession,
 } from "@/lib/session";
 
@@ -21,9 +22,13 @@ export function JournalDrawer({
   onSelectSession?: (session: StudySession) => void;
 }) {
   const [entries, setEntries] = useState<StudySession[]>([]);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
-    if (open) setEntries(loadJournal());
+    if (open) {
+      setEntries(loadJournal());
+      setConfirmReset(false);
+    }
   }, [open]);
 
   if (!open) return null;
@@ -38,6 +43,18 @@ export function JournalDrawer({
     a.download = "feynmap-study-journal.json";
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleResetDemo = () => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    const fresh = resetDemoState();
+    setEntries([]);
+    setConfirmReset(false);
+    onSelectSession?.(fresh);
+    onClose();
   };
 
   return (
@@ -59,6 +76,18 @@ export function JournalDrawer({
                 JSON
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 font-mono text-[11px] font-bold transition ${
+                confirmReset
+                  ? "border-[var(--node-root)] bg-[var(--node-root-soft)] text-[var(--node-root)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--ink-primary)]"
+              }`}
+            >
+              <RotateCcw className="h-3 w-3" />
+              {confirmReset ? "Confirm?" : "Reset"}
+            </button>
             <button
               type="button"
               onClick={onClose}

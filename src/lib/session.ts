@@ -130,3 +130,16 @@ export function getEffectiveStatus(
   if (repairedIds.includes(node.id)) return "fixed";
   return node.status;
 }
+
+export function resetDemoState(): StudySession {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(JOURNAL_KEY);
+      window.localStorage.removeItem("feynmap-grade-level-v1");
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return getDefaultSession();
+}
