@@ -6,19 +6,50 @@ export interface SocialLink {
   tabBg: string;
   border: string;
   note: string;
+  isEmail?: boolean;
 }
 
 export const BUILDER_PROFILE = {
-  name: "AtomiqTraders",
-  role: "Builder · Student & Indie Developer",
-  tagline: "Building calm, visual tools that make hard ideas actually click.",
-  bio: "I built FeynMap for ConstructEd 2026 because getting stuck on a problem rarely means you're bad at the subject—it usually means one hidden prerequisite is fuzzy. Instead of grading answers, FeynMap maps the gap, pairs it with real PhET simulations and YouTube refreshers, and lets you lock it in by teaching Milo.",
+  name: "Sanskar Tiwari",
+  alias: "Grimm",
+  role: "15yo Builder · Hackathons, AI Agents & Trading",
+  tagline: "From Python hello world to shipping multi-engine hackathon builds.",
+  bio: "Hi, I am Sanskar—also well known as Grimm on the internet. I am 15 and I love trying out different things; over the last year I've jumped into everything cool, from financial trading to programming AI agents. Now here I am, going from writing hello world in Python to building for hackathons. Hope you like it :3",
+  quickNote:
+    "Quick note: Built and iterated fast across mobile, tablet, and Codespace—DMs and feedback are always welcome.",
   repoUrl: "https://github.com/AtomiqTraders/traceback-ed",
 };
 
-// Fill in any URL below and its folder card appears automatically on /builder.
 // Leave url as "" to keep a platform hidden.
 export const BUILDER_SOCIALS: SocialLink[] = [
+  {
+    id: "x",
+    label: "X / Twitter",
+    handle: "@sanskarbuilds",
+    url: "https://x.com/sanskarbuilds",
+    tabBg: "bg-[#2B3CF0] text-white",
+    border: "border-[#2B3CF0] dark:border-[#5C6CFF]",
+    note: "Build logs, agents & shipping notes",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    handle: "@sanskar.gambles",
+    url: "https://instagram.com/sanskar.gambles",
+    tabBg: "bg-[#B98EFF] text-[#181A2A]",
+    border: "border-[#B98EFF]",
+    note: "Daily experiments, trading & life",
+  },
+  {
+    id: "email",
+    label: "Email",
+    handle: "grimm.xau@gmail.com",
+    url: "mailto:grimm.xau@gmail.com",
+    tabBg: "bg-[#FF7A1A] text-[#181A2A]",
+    border: "border-[#FF7A1A]",
+    note: "Direct messages, collabs & judge notes",
+    isEmail: true,
+  },
   {
     id: "github",
     label: "GitHub",
@@ -26,7 +57,7 @@ export const BUILDER_SOCIALS: SocialLink[] = [
     url: "https://github.com/AtomiqTraders",
     tabBg: "bg-[#181A2A] text-[#F5F4F0] dark:bg-[#F5F4F0] dark:text-[#181A2A]",
     border: "border-[#181A2A] dark:border-[#F5F4F0]",
-    note: "Source code, commits & experiments",
+    note: "Repos, prototypes & experiments",
   },
   {
     id: "repo",
@@ -35,16 +66,7 @@ export const BUILDER_SOCIALS: SocialLink[] = [
     url: "https://github.com/AtomiqTraders/traceback-ed",
     tabBg: "bg-[#2ECC71] text-[#181A2A]",
     border: "border-[#2ECC71]",
-    note: "Inspect the full Next.js + multi-engine codebase",
-  },
-  {
-    id: "x",
-    label: "X / Twitter",
-    handle: "@yourhandle",
-    url: "",
-    tabBg: "bg-[#2B3CF0] text-white",
-    border: "border-[#2B3CF0] dark:border-[#5C6CFF]",
-    note: "Build logs & shipping updates",
+    note: "Full Next.js + multi-engine codebase",
   },
   {
     id: "linkedin",
@@ -56,15 +78,6 @@ export const BUILDER_SOCIALS: SocialLink[] = [
     note: "Projects & collaborations",
   },
   {
-    id: "instagram",
-    label: "Instagram",
-    handle: "@yourhandle",
-    url: "",
-    tabBg: "bg-[#B98EFF] text-[#181A2A]",
-    border: "border-[#B98EFF]",
-    note: "Behind-the-scenes & visuals",
-  },
-  {
     id: "youtube",
     label: "YouTube",
     handle: "Channel",
@@ -72,14 +85,5 @@ export const BUILDER_SOCIALS: SocialLink[] = [
     tabBg: "bg-[#FFC119] text-[#181A2A]",
     border: "border-[#FFC119]",
     note: "Demos & walkthroughs",
-  },
-  {
-    id: "email",
-    label: "Email",
-    handle: "Say hello",
-    url: "",
-    tabBg: "bg-[#FF7A1A] text-[#181A2A]",
-    border: "border-[#FF7A1A]",
-    note: "Reach out directly",
   },
 ];

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BUILDER_PROFILE, BUILDER_SOCIALS } from "@/lib/builder";
 
@@ -35,12 +35,22 @@ export default function BuilderPage() {
                 {BUILDER_PROFILE.name}
               </span>
             </h1>
+            <p className="mt-1.5 font-mono text-xs font-bold text-[var(--ink-muted)]">
+              AKA {BUILDER_PROFILE.alias} on the internet
+            </p>
             <p className="mt-3 text-base font-semibold leading-snug sm:text-lg">
               {BUILDER_PROFILE.tagline}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
               {BUILDER_PROFILE.bio}
             </p>
+
+            <div className="mt-4 rounded-2xl border-2 border-[#FFC119] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed">
+              <strong className="font-display font-extrabold">Note: </strong>
+              <span className="text-[var(--ink-muted)]">
+                {BUILDER_PROFILE.quickNote}
+              </span>
+            </div>
           </div>
 
           <div>
@@ -52,8 +62,8 @@ export default function BuilderPage() {
                 <a
                   key={social.id}
                   href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={social.isEmail ? undefined : "_blank"}
+                  rel={social.isEmail ? undefined : "noopener noreferrer"}
                   className="group flex flex-col text-left transition-transform hover:-translate-y-0.5"
                 >
                   <div className="pl-3">
@@ -71,14 +81,18 @@ export default function BuilderPage() {
                         <p className="truncate font-display text-base font-extrabold">
                           {social.handle}
                         </p>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition group-hover:text-[var(--ink-primary)]" />
+                        {social.isEmail ? (
+                          <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition group-hover:text-[var(--ink-primary)]" />
+                        ) : (
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition group-hover:text-[var(--ink-primary)]" />
+                        )}
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
                         {social.note}
                       </p>
                     </div>
                     <span className="mt-3 inline-block font-display text-xs font-bold group-hover:underline">
-                      Open link →
+                      {social.isEmail ? "Send email →" : "Open link →"}
                     </span>
                   </div>
                 </a>
