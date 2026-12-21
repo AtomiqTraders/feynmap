@@ -61,6 +61,7 @@ export function AppShell({ subtitle, accent = "ink", graphPaper = false, childre
           {pathname !== "/" && (
             <Link href="/" onClick={() => setNavigating(true)} className="hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-bold sm:inline-flex">Home</Link>
           )}
+          <Link href="/space" onClick={() => { if (pathname !== "/space") setNavigating(true); }} className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 font-display text-xs font-extrabold transition ${pathname === "/space" ? "border-[#B98EFF] bg-[#B98EFF] text-[#181A2A]" : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#B98EFF]"}`}><span className={`h-2 w-2 rounded-full ${pathname === "/space" ? "bg-[#181A2A]" : "bg-[#B98EFF]"}`} />Space</Link>
           <ThemeToggle />
         </div>
       </header>

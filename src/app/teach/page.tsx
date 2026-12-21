@@ -22,6 +22,7 @@ import {
   StudySession,
 } from "@/lib/session";
 import { TeachResponse } from "@/lib/types";
+import { recordMiloAttempt } from "@/lib/progress";
 
 interface ChatTurn {
   role: "student" | "milo";
@@ -121,6 +122,7 @@ function TeachStudioInner() {
         { role: "milo", text: json.miloReply, response: json },
       ]);
       setLatestResult(json);
+      recordMiloAttempt({ nodeId: node.id, nodeLabel: node.label, subject: session.diagnosis.subject, masteryScore: json.masteryScore, passed: json.transferPassed });
       setExplanation("");
 
       if (json.transferPassed) {
