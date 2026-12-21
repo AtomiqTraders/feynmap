@@ -54,7 +54,7 @@ export default function MapPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-2xl">
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
-              {diagnosis.subject} · {diagnosis.misconceptionCategory}
+              {diagnosis.subject}{(session.gradeLevel || diagnosis.gradeLevel) ? ` · ${session.gradeLevel || diagnosis.gradeLevel}` : ""} · {diagnosis.misconceptionCategory}
             </p>
             <h1 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               <span

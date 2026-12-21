@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -8,13 +8,43 @@ import { DEMO_CASES } from "@/lib/demos";
 import { saveSession } from "@/lib/session";
 import { DiagnosisResult } from "@/lib/types";
 
+const LEVEL_PRESETS = [
+  "Class 1–5",
+  "Class 6–8",
+  "Class 9–10",
+  "Class 11–12",
+  "College / Uni",
+  "Self-Learner",
+];
+
+const LEVEL_STORAGE_KEY = "feynmap-grade-level-v1";
+
 export default function CheckPage() {
   const router = useRouter();
   const [subject, setSubject] = useState("Physics");
+  const [gradeLevel, setGradeLevel] = useState("");
   const [problem, setProblem] = useState("");
   const [studentWork, setStudentWork] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(LEVEL_STORAGE_KEY);
+      if (saved) setGradeLevel(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const updateGradeLevel = (val: string) => {
+    setGradeLevel(val);
+    try {
+      window.localStorage.setItem(LEVEL_STORAGE_KEY, val);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,15 +56,22 @@ export default function CheckPage() {
     setLoading(true);
     setError("");
     try {
+      const cleanLevel = gradeLevel.trim();
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, problem, studentWork }),
+        body: JSON.stringify({
+          subject,
+          gradeLevel: cleanLevel,
+          problem,
+          studentWork,
+        }),
       });
       const json = (await res.json()) as DiagnosisResult & { error?: string };
       if (!res.ok) throw new Error(json.error || "Could not build map.");
 
       saveSession({
+        gradeLevel: cleanLevel || json.gradeLevel,
         problem: problem.trim() || json.targetConcept,
         studentWork: studentWork.trim(),
         diagnosis: json,
@@ -56,7 +93,7 @@ export default function CheckPage() {
         <div className="min-w-0 space-y-5 lg:col-span-7">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
-              No grades · Just clarity
+              No grades · Calibrated to your level
             </p>
             <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
               <span
@@ -68,9 +105,9 @@ export default function CheckPage() {
               an Idea
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Paste any question and how you thought through it—math, physics,
-              chemistry, coding, or finance. FeynMap traces it back to one clear
-              stepping stone.
+              Tell us your class or level and paste how you thought through any
+              question. FeynMap maps it strictly at your standard—never
+              overcomplicating basics.
             </p>
           </div>
 
@@ -78,16 +115,50 @@ export default function CheckPage() {
             onSubmit={handleAnalyze}
             className="space-y-4 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
           >
-            <div>
-              <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
-                Subject
-              </label>
-              <input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g., Physics, Calculus, Python, Chemistry, Forex"
-                className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm font-medium outline-none focus:border-[#2B3CF0]"
-              />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
+                  Subject
+                </label>
+                <input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="e.g., Math, Physics, Python, Forex"
+                  className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm font-medium outline-none focus:border-[#2B3CF0]"
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
+                  Class / Standard / Level
+                </label>
+                <input
+                  value={gradeLevel}
+                  onChange={(e) => updateGradeLevel(e.target.value)}
+                  placeholder="e.g., Class 4, 10th, AP Calc, College"
+                  className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm font-medium outline-none focus:border-[#2B3CF0]"
+                />
+              </div>
+            </div>
+
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {LEVEL_PRESETS.map((preset) => {
+                const active = gradeLevel.trim().toLowerCase() === preset.toLowerCase();
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => updateGradeLevel(preset)}
+                    className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[11px] font-bold transition ${
+                      active
+                        ? "border-[#2B3CF0] bg-[#2B3CF0] text-white"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:border-[#2B3CF0] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
             </div>
 
             <div>
@@ -186,10 +257,10 @@ export default function CheckPage() {
               What happens after you submit?
             </strong>
             <ul className="mt-2 space-y-1.5">
-              <li>1. FeynMap highlights what you already got right first.</li>
+              <li>1. FeynMap calibrates depth to your exact class or level.</li>
               <li>2. It builds a Prerequisite Map pointing to one root gap.</li>
               <li>3. It attaches YouTube refreshers + a matching PhET lab if relevant.</li>
-              <li>4. You lock it in by teaching Milo in plain words.</li>
+              <li>4. You lock it in by teaching Milo at your own level.</li>
             </ul>
           </div>
         </aside>

@@ -104,6 +104,7 @@ function TeachStudioInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           node,
+          gradeLevel: session.gradeLevel || session.diagnosis.gradeLevel || "",
           explanation: clean,
           history: historyPayload,
         }),

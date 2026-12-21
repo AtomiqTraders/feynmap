@@ -7,6 +7,7 @@ const MAX_JOURNAL_ITEMS = 12;
 
 export interface StudySession {
   id: string;
+  gradeLevel?: string;
   problem: string;
   studentWork: string;
   diagnosis: DiagnosisResult;
@@ -45,6 +46,7 @@ export function loadSession(): StudySession {
     const problem = parsed.problem ?? parsed.diagnosis.targetConcept;
     return {
       id: parsed.id || makeSessionId(parsed.diagnosis as DiagnosisResult, problem),
+      gradeLevel: parsed.gradeLevel ?? parsed.diagnosis?.gradeLevel ?? "",
       problem,
       studentWork: parsed.studentWork ?? "",
       diagnosis: parsed.diagnosis as DiagnosisResult,

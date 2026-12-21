@@ -40,6 +40,7 @@ export interface DiagnosisResult {
   nodes: PrereqNode[];
   edges: PrereqEdge[];
   recommendedPhetSlug?: string | null;
+  gradeLevel?: string;
   modelUsed?: string;
 }
 
