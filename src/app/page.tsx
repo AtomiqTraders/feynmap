@@ -26,13 +26,10 @@ interface ResumeCard {
 }
 
 export default function HomePage() {
-  const [showSplash, setShowSplash] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [resume, setResume] = useState<ResumeCard | null>(null);
 
   useEffect(() => {
-    try {
-      if (!sessionStorage.getItem("feynmap-booted-v1")) setShowSplash(true);
-    } catch {}
     const snap = getLearnerSnapshot();
     const b = snap.builds[0];
     const r = snap.roadmaps[0];
@@ -66,7 +63,6 @@ export default function HomePage() {
 
   const finishSplash = useCallback(() => {
     setShowSplash(false);
-    try { sessionStorage.setItem("feynmap-booted-v1", "1"); } catch {}
   }, []);
 
   return (
