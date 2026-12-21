@@ -1,14 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Camera, CheckCircle2, Cpu, Loader2, Upload, X } from "lucide-react";
-
-export interface ExtractedPhotoData {
-  subject: string;
-  problem: string;
-  studentWork: string;
-  visualNotes: string;
-  modelUsed: string;
-}
+import { clearPhotoState, runPhotoExtractJob, useWorkspace } from "@/lib/workspaceStore";
 
 async function compressToJpeg(file: File): Promise<{ base64: string; preview: string; kb: number }> {
   const url = URL.createObjectURL(file);
@@ -41,54 +34,22 @@ async function compressToJpeg(file: File): Promise<{ base64: string; preview: st
   }
 }
 
-export function PhotoExtractor({
-  gradeLevel,
-  onExtracted,
-}: {
-  gradeLevel?: string;
-  onExtracted: (data: ExtractedPhotoData) => void;
-}) {
+export function PhotoExtractor({ gradeLevel }: { gradeLevel?: string }) {
   const camRef = useRef<HTMLInputElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "reading" | "done">("idle");
-  const [meta, setMeta] = useState<{ engine: string; notes: string; kb: number } | null>(null);
-  const [err, setErr] = useState("");
+  const ws = useWorkspace();
 
   const handleFile = async (file?: File | null) => {
     if (!file) return;
-    setErr("");
-    setStatus("reading");
-    setMeta(null);
     try {
-      const { base64, preview: dataUrl, kb } = await compressToJpeg(file);
-      setPreview(dataUrl);
-
-      const res = await fetch("/api/vision-extract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: base64, mimeType: "image/jpeg", gradeLevel }),
-      });
-      const json = (await res.json()) as ExtractedPhotoData & { error?: string };
-      if (!res.ok) throw new Error(json.error || "Could not read image.");
-
-      setMeta({ engine: json.modelUsed, notes: json.visualNotes, kb });
-      setStatus("done");
-      onExtracted(json);
-    } catch (e) {
-      setStatus("idle");
-      setErr(e instanceof Error ? e.message : "Could not process photo.");
+      const compressed = await compressToJpeg(file);
+      void runPhotoExtractJob({ ...compressed, gradeLevel });
+    } catch {
+      clearPhotoState();
     } finally {
       if (camRef.current) camRef.current.value = "";
       if (fileRef.current) fileRef.current.value = "";
     }
-  };
-
-  const clearPhoto = () => {
-    setPreview(null);
-    setStatus("idle");
-    setMeta(null);
-    setErr("");
   };
 
   return (
@@ -99,29 +60,29 @@ export function PhotoExtractor({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2B3CF0] dark:text-[#7A8BFF]">
-            Photo-to-Map · Free Vision Cascade
+            Photo-to-Map · Persists Across Tabs
           </p>
           <p className="mt-0.5 font-display text-sm font-extrabold">
             Snap handwritten work or upload a screenshot
           </p>
           <p className="text-xs text-[var(--ink-muted)]">
-            Reads equations & diagrams into the form below so you can review before mapping.
+            Keeps running even if you switch tabs while extracting.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={status === "reading"}
+            disabled={ws.photoStatus === "reading"}
             onClick={() => camRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#2B3CF0] px-3.5 py-2 font-display text-xs font-extrabold text-white transition hover:brightness-110 disabled:opacity-60"
           >
-            {status === "reading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-            {status === "reading" ? "Reading..." : "Take Photo"}
+            {ws.photoStatus === "reading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+            {ws.photoStatus === "reading" ? "Reading..." : "Take Photo"}
           </button>
           <button
             type="button"
-            disabled={status === "reading"}
+            disabled={ws.photoStatus === "reading"}
             onClick={() => fileRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 font-display text-xs font-bold transition hover:border-[#2B3CF0] disabled:opacity-60"
           >
@@ -130,38 +91,38 @@ export function PhotoExtractor({
         </div>
       </div>
 
-      {preview && (
+      {ws.photoPreview && (
         <div className="mt-3 flex items-start gap-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview} alt="Uploaded work preview" className="h-16 w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover" />
+          <img src={ws.photoPreview} alt="Uploaded work preview" className="h-16 w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover" />
           <div className="min-w-0 flex-1 space-y-1">
-            {status === "reading" ? (
+            {ws.photoStatus === "reading" ? (
               <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#2B3CF0]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Extracting text & diagrams...
               </p>
-            ) : meta ? (
+            ) : ws.photoMeta ? (
               <>
                 <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold text-[var(--node-fixed)]">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Extracted ({meta.kb} KB) · Review below
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Extracted ({ws.photoMeta.kb} KB) · Review below
                 </p>
                 <p className="flex items-center gap-1 truncate font-mono text-[10px] text-[var(--ink-muted)]">
-                  <Cpu className="h-3 w-3 shrink-0" /> {meta.engine}
+                  <Cpu className="h-3 w-3 shrink-0" /> {ws.photoMeta.engine}
                 </p>
-                {meta.notes && (
+                {ws.photoMeta.notes && (
                   <p className="text-xs text-[var(--ink-muted)]">
-                    <strong className="text-[var(--ink-primary)]">Diagram note:</strong> {meta.notes}
+                    <strong className="text-[var(--ink-primary)]">Diagram note:</strong> {ws.photoMeta.notes}
                   </p>
                 )}
               </>
             ) : null}
           </div>
-          <button type="button" onClick={clearPhoto} aria-label="Remove photo" className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]">
+          <button type="button" onClick={clearPhotoState} aria-label="Remove photo" className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {err && <p className="mt-2.5 text-xs font-semibold text-[var(--node-root)]">{err}</p>}
+      {ws.photoError && <p className="mt-2.5 text-xs font-semibold text-[var(--node-root)]">{ws.photoError}</p>}
     </div>
   );
 }

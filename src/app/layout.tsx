@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { BackgroundJobBanner } from "@/components/BackgroundJobBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -72,6 +73,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen antialiased selection:bg-[#FF7A1A] selection:text-white">
         {children}
+        <BackgroundJobBanner />
       </body>
     </html>
   );
