@@ -75,7 +75,7 @@ export function AppShell({ subtitle, accent = "ink", graphPaper = false, childre
       <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-1.5 pt-1.5 pb-2 backdrop-blur sm:px-6">
         <div className="mx-auto grid w-full max-w-3xl grid-cols-6 gap-1 sm:gap-2 lg:max-w-5xl">
           {DOCK_ITEMS.map((item) => {
-            const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) || (item.href === "/learn" && pathname.startsWith("/build"));
+            const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) || (item.href === "/learn" && (pathname === "/build" || pathname.startsWith("/build/")));
             const isPressed = pressedHref === item.href;
             return (
               <Link key={item.href} href={item.href} onClick={() => { setPressedHref(item.href); setFlashColor(item.flash); setFrameFlashKey((k) => k + 1); if (pathname !== item.href) setNavigating(true); }} className={`relative flex flex-col items-center justify-center rounded-2xl px-0.5 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 ${item.bg} ${item.text} ${isPressed ? "translate-y-0.5 scale-95 shadow-inner" : active ? "-translate-y-1.5 shadow-lg ring-2 ring-black/20 dark:ring-white/30" : "opacity-92 hover:-translate-y-1 hover:opacity-100"}`}>
