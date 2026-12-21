@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PhotoExtractor } from "@/components/PhotoExtractor";
 import { DEMO_CASES } from "@/lib/demos";
 import { saveSession } from "@/lib/session";
 import { DiagnosisResult } from "@/lib/types";
@@ -110,6 +111,19 @@ export default function CheckPage() {
               overcomplicating basics.
             </p>
           </div>
+
+          <PhotoExtractor
+            gradeLevel={gradeLevel}
+            onExtracted={(d) => {
+              if (d.subject) setSubject(d.subject);
+              if (d.problem) setProblem(d.problem);
+              const work = d.visualNotes && d.studentWork
+                ? `${d.studentWork}\n\n[Diagram note: ${d.visualNotes}]`
+                : d.studentWork || d.visualNotes;
+              if (work) setStudentWork(work);
+              setError("");
+            }}
+          />
 
           <form
             onSubmit={handleAnalyze}
