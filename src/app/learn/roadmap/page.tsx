@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, Compass, ExternalLink,
+  ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Compass, ExternalLink,
   Map as MapIcon, PlayCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -45,7 +45,7 @@ function RoadmapInner() {
   }, [requestedId]);
 
   const step = useMemo(
-    () => active?.steps.find((s) => s.id === stepId) ?? active?.steps[0] ?? null,
+    () => active?.steps.find((s) => s.id === stepId) ?? null,
     [active, stepId]
   );
   const stepIdx = active && step ? active.steps.findIndex((s) => s.id === step.id) : 0;
@@ -54,7 +54,7 @@ function RoadmapInner() {
     return <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">Loading roadmap...</div>;
   }
 
-  if (!active || !step) {
+  if (!active || !active.steps.length) {
     return (
       <div className="mx-auto max-w-md space-y-4 py-16 text-center">
         <h1 className="font-display text-2xl font-extrabold">No roadmap loaded yet</h1>
@@ -74,7 +74,7 @@ function RoadmapInner() {
         <Link href="/learn" className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-display text-xs font-bold hover:border-[var(--ink-primary)]">
           <ArrowLeft className="h-3.5 w-3.5" /> New Topic / All Maps
         </Link>
-        <button type="button" onClick={() => { activateRoadmapAsStudySession(active, step.id); router.push("/map"); }} className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2ECC71] bg-[var(--bg-surface)] px-3.5 py-1.5 font-display text-xs font-extrabold">
+        <button type="button" onClick={() => { activateRoadmapAsStudySession(active, step?.id || active.steps[0].id); router.push("/map"); }} className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2ECC71] bg-[var(--bg-surface)] px-3.5 py-1.5 font-display text-xs font-extrabold">
           <MapIcon className="h-3.5 w-3.5 text-[#2ECC71]" /> Open in Graph →
         </button>
       </div>
@@ -97,31 +97,25 @@ function RoadmapInner() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-2.5 lg:col-span-5">
+      <div className="grid grid-cols-1 items-start gap-6 ">
+        <div className="min-w-0 space-y-2.5 max-w-4xl">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">Approach Map (Tap any step)</p>
           {active.steps.map((s) => {
-            const sel = s.id === step.id;
+            const sel = s.id === stepId;
             const done = active.completedStepIds.includes(s.id);
             const ui = STAGE_UI[s.stage];
             return (
-              <button key={s.id} type="button" onClick={() => setStepId(s.id)} className={`flex w-full items-start gap-3 rounded-2xl border-[3px] bg-[var(--bg-surface)] p-3.5 text-left transition ${sel ? `${ui.ring} shadow-md` : done ? "border-[#2ECC71]/70" : "border-[var(--border-subtle)]"}`}>
+              <div key={s.id} className="space-y-2"><button type="button" onClick={() => setStepId((p) => (p === s.id ? "" : s.id))} className={`flex w-full items-start gap-3 rounded-2xl border-[3px] bg-[var(--bg-surface)] p-3.5 text-left transition ${sel ? `${ui.ring} shadow-md` : done ? "border-[#2ECC71]/70" : "border-[var(--border-subtle)]"}`}>
                 <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-extrabold text-white ${done ? "bg-[#2ECC71]" : ui.dot}`}>{done ? "✓" : s.order}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-1">
                     <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ui.badge}`}>{s.stage}</span>
-                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">{s.estimatedTime}</span>
+                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">{s.estimatedTime} <ChevronDown className={`inline h-3.5 w-3.5 transition-transform ${sel ? "rotate-180" : ""}`} /></span>
                   </div>
                   <p className="mt-1 font-display text-sm font-extrabold">{s.label}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs text-[var(--ink-muted)]">{s.summary}</p>
                 </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-7">
-          <div className="rounded-2xl border-[3px] border-[#14B8A6] bg-[var(--bg-surface)] p-5">
+              </button>{sel && step && (<div className="rounded-2xl border-[3px] border-[#14B8A6] bg-[var(--bg-surface)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${STAGE_UI[step.stage].badge}`}>Step {step.order} · {step.stage} · {step.estimatedTime}</span>
               {active.completedStepIds.includes(step.id) && (
@@ -171,9 +165,10 @@ function RoadmapInner() {
                 )}
               </div>
             </div>
-          </div>
+          </div>)}</div>);})}
         </div>
-      </div>
+
+        </div>
     </div>
   );
 }
