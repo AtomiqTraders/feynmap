@@ -12,6 +12,7 @@ export const GROQ_CASCADE = [
 ] as const;
 
 type Provider = "gemini" | "groq";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 function extractJson<T>(raw: string): T {
   const cleaned = raw
@@ -67,7 +68,7 @@ async function runGroq<T>(
 
   for (const model of GROQ_CASCADE) {
     try {
-      const res = await fetch("[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)", {
+      const res = await fetch(GROQ_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -113,10 +114,9 @@ export async function generateStructuredJson<T>(
 
   for (const provider of order) {
     try {
-      if (provider === "groq") {
-        return await runGroq<T>(systemInstruction, userPrompt);
-      }
-      return await runGemini<T>(systemInstruction, userPrompt);
+      return provider === "groq"
+        ? await runGroq<T>(systemInstruction, userPrompt)
+        : await runGemini<T>(systemInstruction, userPrompt);
     } catch (err) {
       errors.push(err instanceof Error ? err.message : String(err));
     }
