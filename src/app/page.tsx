@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
   Compass,
@@ -77,15 +77,20 @@ const PIPELINE_STEPS = [
 
 export default function HomePage() {
   const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname === "/") {
+      setSplashKey(Date.now());
+      setShowSplash(true);
+    }
+  }, [pathname]);
   const [savedSession, setSavedSession] = useState<StudySession | null>(null);
-  const [showSplash, setShowSplash] = useState(false);
+  const [splashKey, setSplashKey] = useState(() => Date.now());
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     try {
-      if (!window.sessionStorage.getItem("feynmap-splashed")) {
-        window.sessionStorage.setItem("feynmap-splashed", "1");
-        setShowSplash(true);
-      }
       const raw = window.localStorage.getItem("feynmap-active-session-v1");
       if (raw) setSavedSession(loadSession());
     } catch {
@@ -107,7 +112,7 @@ export default function HomePage() {
 
   return (
     <>
-      {showSplash && <SplashLoader onDone={() => setShowSplash(false)} />}
+      {showSplash && <SplashLoader key={splashKey} onDone={() => setShowSplash(false)} />}
       <AppShell subtitle="Home" accent="ink" graphPaper>
       {/* Responsive Wordmark Banner */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b-[2.5px] border-[var(--ink-primary)] pb-2.5">
