@@ -4,46 +4,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #F7F6F2;
+  --bg-canvas: #FAF6F0;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #ECEFE9;
-  --border-subtle: #DCE1DA;
-  --dot-grid: #D7DDD4;
-  --ink-primary: #16221F;
-  --ink-muted: #52635E;
-  --cta-pop: #E05A2B;
-  --cta-pop-hover: #C94D22;
-  --cta-pop-soft: #FDF0EB;
-  --node-fixed: #2B7A5B;
-  --node-fixed-soft: #EAF5F0;
-  --node-shaky: #9A6B2F;
-  --node-shaky-soft: #FAF4E8;
-  --node-root: #D95338;
-  --node-root-soft: #FDF0EB;
+  --bg-subtle: #F1ECE3;
+  --border-subtle: #DFD8CC;
+  --dot-grid: #D9D2C5;
+  --grid-line: rgba(24, 26, 42, 0.06);
+  --ink-primary: #181A2A;
+  --ink-muted: #585D73;
+  --cta-pop: #FF7A1A;
+  --cta-pop-hover: #EA6A0E;
+  --cta-pop-soft: #FFF1E6;
+  --node-fixed: #1FA85A;
+  --node-fixed-soft: #E9FBF0;
+  --node-shaky: #C98A00;
+  --node-shaky-soft: #FFF8DF;
+  --node-root: #E5532B;
+  --node-root-soft: #FFF0EB;
+  --ta-orange: #FF7A1A;
+  --ta-green: #2ECC71;
+  --ta-blue: #2B3CF0;
+  --ta-purple: #B98EFF;
+  --ta-yellow: #FFC119;
 }
 
 .dark {
-  --bg-canvas: #0D1210;
-  --bg-surface: #141C19;
-  --bg-subtle: #1C2723;
-  --border-subtle: #273630;
-  --dot-grid: #202E29;
-  --ink-primary: #EDF2EF;
-  --ink-muted: #93A69E;
-  --cta-pop: #F06A38;
-  --cta-pop-hover: #FF7B4A;
-  --cta-pop-soft: #2D1912;
-  --node-fixed: #4ADE80;
-  --node-fixed-soft: #10261D;
-  --node-shaky: #EAB308;
-  --node-shaky-soft: #26200E;
-  --node-root: #F47A5B;
-  --node-root-soft: #2D1912;
+  --bg-canvas: #191D2E;
+  --bg-surface: #22273D;
+  --bg-subtle: #2A304A;
+  --border-subtle: #353D5E;
+  --dot-grid: #303857;
+  --grid-line: rgba(255, 255, 255, 0.055);
+  --ink-primary: #F5F4F0;
+  --ink-muted: #A7AEC9;
+  --cta-pop: #FF8229;
+  --cta-pop-hover: #FF9447;
+  --cta-pop-soft: #36241C;
+  --node-fixed: #39DF82;
+  --node-fixed-soft: #173326;
+  --node-shaky: #FFD147;
+  --node-shaky-soft: #332B14;
+  --node-root: #FF7F5C;
+  --node-root-soft: #38211C;
+  --ta-orange: #FF7A1A;
+  --ta-green: #2ECC71;
+  --ta-blue: #4658FF;
+  --ta-purple: #B98EFF;
+  --ta-yellow: #FFC119;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
@@ -54,15 +66,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.bg-lab-grid {
-  background-image: radial-gradient(var(--dot-grid) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+.bg-graph-paper {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.marker-highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.marker-highlight::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 0.42em;
+  background-color: var(--marker-color, #FF7A1A);
+  border-radius: 4px;
+  z-index: -1;
 }
 
 .react-flow__controls {
   box-shadow: none !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 10px !important;
+  border: 2px solid var(--border-subtle) !important;
+  border-radius: 12px !important;
   overflow: hidden;
 }
 
@@ -75,4 +107,13 @@ body {
 
 .react-flow__controls-button:hover {
   background-color: var(--bg-subtle) !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

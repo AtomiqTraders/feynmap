@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateJsonWithCascade } from "@/lib/gemini";
+import { generateStructuredJson } from "@/lib/aiRouter";
 import { PrereqNode, TeachResponse } from "@/lib/types";
 
 interface TeachTurn {
@@ -12,15 +12,15 @@ You currently hold a specific misconception ("miloBelief"). Your job is to help 
 
 CRITICAL RULE:
 Attempt the "transferProblem" using STRICTLY what the user has taught you so far (combined with your starting belief for anything they did NOT clarify).
-- If the user's explanation leaves a loophole, ambiguity, or misses the core principle ("expectedPrinciple"), you MUST visibly apply their incomplete rule to the transferProblem and get a flawed or stuck result—showing gently WHY you're still confused.
-- If the user explains the core principle clearly in plain language (even casually or with an analogy, without needing textbook jargon), apply their rule cleanly to solve the transferProblem accurately and set transferPassed = true!
+- If the user's explanation leaves a loophole, goes off-topic, or misses the core principle ("expectedPrinciple"), visibly apply their incomplete rule to the transferProblem and show gently WHY you're still confused.
+- If the user explains the core principle clearly in plain language (even casually or with an analogy), apply their rule cleanly to solve the transferProblem accurately and set transferPassed = true!
 
 Return STRICT JSON matching this exact shape:
 {
-  "miloReply": "2-3 warm, natural sentences reacting to what the user taught you (no robotic praise, no harsh grading tone)",
+  "miloReply": "2-3 warm, natural sentences reacting to what the user taught you",
   "transferAttempt": "2-3 sentences showing Milo's concrete step-by-step attempt on the transferProblem using ONLY what the user taught",
   "transferPassed": true or false,
-  "failureTrace": "If transferPassed is false, 1 short gentle sentence pinpointing which loophole in the explanation tripped Milo up. If true, null.",
+  "failureTrace": "If transferPassed is false, 1 short gentle sentence pinpointing which loophole tripped Milo up. If true, null.",
   "diff": {
     "understood": ["1-2 short phrases that clicked clearly for Milo"],
     "missing": ["0-2 short phrases still fuzzy or unexplained"],
@@ -63,9 +63,11 @@ export async function POST(req: Request) {
       .filter(Boolean)
       .join("\n\n");
 
-    const { data, model } = await generateJsonWithCascade<TeachResponse>(
+    // Route Milo Teach-Back to Groq first (ultra-fast), with seamless Gemini fallback
+    const { data, model } = await generateStructuredJson<TeachResponse>(
       SYSTEM_PROMPT,
-      userPrompt
+      userPrompt,
+      "groq"
     );
 
     const safeResponse: TeachResponse = {

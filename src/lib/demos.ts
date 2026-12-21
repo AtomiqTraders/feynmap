@@ -93,6 +93,7 @@ export const DEMO_CASES: DemoCase[] = [
     precomputed: {
       subject: "Physics",
       targetConcept: "2D Projectile Motion at Apex",
+      recommendedPhetSlug: "projectile-motion",
       misconceptionTitle: "Zero-Velocity Implies Zero-Acceleration Fallacy",
       misconceptionCategory: "Causal Confusion",
       rootCauseNodeId: "velocity-vs-accel",
@@ -129,6 +130,7 @@ export const DEMO_CASES: DemoCase[] = [
           expectedPrinciple:
             "Acceleration is Δv/Δt; velocity is actively changing from positive to negative through zero, so acceleration remains -9.8 m/s².",
           sandboxType: "projectile",
+          phetSlug: "projectile-motion",
         },
         {
           id: "vector-independence",
@@ -143,6 +145,7 @@ export const DEMO_CASES: DemoCase[] = [
           expectedPrinciple:
             "Vertical velocity vy = 0 at the peak, but horizontal vx = 10 m/s is untouched by gravity, so speed is 10 m/s.",
           sandboxType: "projectile",
+          phetSlug: "projectile-motion",
         },
         {
           id: "apex-state",
@@ -157,6 +160,7 @@ export const DEMO_CASES: DemoCase[] = [
           expectedPrinciple:
             "Velocity points purely horizontally; acceleration points purely straight down (-9.8 m/s²).",
           sandboxType: "projectile",
+          phetSlug: "projectile-motion",
         },
       ],
       edges: [

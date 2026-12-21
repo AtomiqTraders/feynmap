@@ -13,6 +13,7 @@ export interface PrereqNode {
   transferProblem: string; // Fresh check Milo attempts using only what you teach
   expectedPrinciple: string; // Core rule Milo must learn to pass
   sandboxType?: SandboxType;
+  phetSlug?: string | null;
   videoQuery?: string;
 }
 
@@ -38,6 +39,7 @@ export interface DiagnosisResult {
   cognitiveLoadNote: string;
   nodes: PrereqNode[];
   edges: PrereqEdge[];
+  recommendedPhetSlug?: string | null;
   modelUsed?: string;
 }
 

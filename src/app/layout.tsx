@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -7,9 +7,10 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "FeynMap — Debug the Mental Model",
   description:
-    "Stop grading answers. Trace learning mistakes back to their root prerequisite misconception and repair them by teaching Milo, an AI novice.",
+    "Concepts, math, science, and code made to click. Trace root misconceptions, play with interactive labs, and teach Milo.",
 };
 
 const themeInitScript = `
@@ -46,12 +47,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[#FF7A1A] selection:text-white">
         {children}
       </body>
     </html>

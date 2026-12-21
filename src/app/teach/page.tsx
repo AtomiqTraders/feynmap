@@ -11,7 +11,7 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { VideoResources } from "@/components/VideoResources";
 import {
   getDefaultSession,
@@ -52,6 +52,14 @@ function TeachStudioInner() {
       (n) => n.id === session.diagnosis.rootCauseNodeId
     ) ??
     session.diagnosis.nodes[0];
+
+  const matchedPhet =
+    node.phetSlug || session.diagnosis.recommendedPhetSlug || null;
+  const labHref = matchedPhet
+    ? `/labs?phet=${encodeURIComponent(matchedPhet)}`
+    : node.sandboxType
+    ? `/labs?lab=${encodeURIComponent(node.sandboxType)}`
+    : null;
 
   const handleTeach = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,43 +104,47 @@ function TeachStudioInner() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <div className="mx-auto max-w-2xl space-y-5">
+      <div className="flex items-center justify-between gap-2">
         <Link
           href="/map"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink-primary)]"
+          className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Prerequisite Map
+          Back to Map
         </Link>
-
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--ink-muted)]">
-          1-on-1 Focus · Milo
+        <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
+          1-on-1 · Milo
         </span>
       </div>
 
-      <section className="mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Teaching One Concept At A Time
+      <div>
+        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+          Feynman Teach-Back
         </p>
-        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight">
-          {node.label}
+        <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight">
+          <span
+            className="marker-highlight"
+            style={{ "--marker-color": "#B98EFF" } as React.CSSProperties}
+          >
+            {node.label}
+          </span>
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{node.summary}</p>
+        <p className="mt-2 text-sm text-[var(--ink-muted)]">{node.summary}</p>
+      </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-            <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+      <section className="space-y-3 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
               Milo&apos;s current belief
             </p>
-            <p className="mt-1 text-sm italic">
-              &ldquo;{node.miloBelief}&rdquo;
-            </p>
+            <p className="mt-1 text-sm italic">&ldquo;{node.miloBelief}&rdquo;</p>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-            <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
-              Milo&apos;s test check
+          <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+              Milo&apos;s fresh test check
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
               {node.transferProblem}
@@ -140,32 +152,34 @@ function TeachStudioInner() {
           </div>
         </div>
 
-        <div className="mt-4">
-          <VideoResources node={node} subject={session.diagnosis.subject} collapsible />
-        </div>
+        <VideoResources
+          node={node}
+          subject={session.diagnosis.subject}
+          collapsible
+        />
       </section>
 
-      {node.sandboxType && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
-          <span className="text-[var(--ink-muted)]">
+      {labHref && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#FF7A1A]/50 bg-[var(--cta-pop-soft)] px-4 py-3 text-xs">
+          <span className="font-medium">
             Want to test this visually before explaining?
           </span>
           <Link
-            href={`/labs?lab=${encodeURIComponent(node.sandboxType)}`}
-            className="font-mono text-[11px] font-semibold text-[var(--cta-pop)] hover:underline"
+            href={labHref}
+            className="font-display text-xs font-extrabold text-[#FF7A1A] hover:underline"
           >
-            Open Visual Lab →
+            {matchedPhet ? "Open PhET Lab →" : "Open Break-It Lab →"}
           </Link>
         </div>
       )}
 
       {turns.length > 0 && (
-        <section className="mb-6 space-y-4">
+        <section className="space-y-4">
           {turns.map((turn, idx) =>
             turn.role === "student" ? (
               <div key={idx} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm leading-relaxed">
-                  <p className="mb-1 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm leading-relaxed">
+                  <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
                     Your Explanation
                   </p>
                   {turn.text}
@@ -174,20 +188,20 @@ function TeachStudioInner() {
             ) : (
               <div
                 key={idx}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+                className="rounded-2xl border-[3px] border-[#B98EFF]/60 bg-[var(--bg-surface)] p-4 sm:p-5"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-bold">Milo</span>
+                  <span className="font-display text-sm font-extrabold">Milo</span>
                   {turn.response && (
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
                         turn.response.transferPassed
                           ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
                           : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
                       }`}
                     >
                       {turn.response.transferPassed
-                        ? "Clicked for Milo"
+                        ? "Clicked for Milo!"
                         : "Still fuzzy for Milo"}
                     </span>
                   )}
@@ -196,15 +210,15 @@ function TeachStudioInner() {
                 <p className="text-sm leading-relaxed">{turn.text}</p>
 
                 {turn.response?.transferAttempt && (
-                  <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                    <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                  <div className="mt-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
                       Milo tries the fresh check using your rule
                     </p>
                     <p className="mt-1 text-xs leading-relaxed">
                       {turn.response.transferAttempt}
                     </p>
                     {turn.response.failureTrace && (
-                      <p className="mt-2 text-xs text-[var(--node-root)]">
+                      <p className="mt-2 text-xs font-semibold text-[var(--node-root)]">
                         Where it got fuzzy: {turn.response.failureTrace}
                       </p>
                     )}
@@ -215,10 +229,10 @@ function TeachStudioInner() {
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {turn.response.diff.understood.length > 0 && (
                       <div className="rounded-xl bg-[var(--node-fixed-soft)] p-3 text-xs">
-                        <p className="mb-1 font-mono text-[10px] font-semibold uppercase text-[var(--node-fixed)]">
+                        <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-fixed)]">
                           Clicking
                         </p>
-                        <ul className="space-y-1 text-[var(--ink-primary)]">
+                        <ul className="space-y-1">
                           {turn.response.diff.understood.map((u, i) => (
                             <li key={i}>• {u}</li>
                           ))}
@@ -228,10 +242,10 @@ function TeachStudioInner() {
 
                     {turn.response.diff.missing.length > 0 && (
                       <div className="rounded-xl bg-[var(--node-shaky-soft)] p-3 text-xs">
-                        <p className="mb-1 font-mono text-[10px] font-semibold uppercase text-[var(--node-shaky)]">
+                        <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-shaky)]">
                           Still Fuzzy
                         </p>
-                        <ul className="space-y-1 text-[var(--ink-primary)]">
+                        <ul className="space-y-1">
                           {turn.response.diff.missing.map((m, i) => (
                             <li key={i}>• {m}</li>
                           ))}
@@ -247,19 +261,18 @@ function TeachStudioInner() {
       )}
 
       {latestResult?.transferPassed ? (
-        <section className="rounded-2xl border border-[var(--node-fixed)]/40 bg-[var(--node-fixed-soft)] p-5 text-center">
-          <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-[var(--node-fixed)]" />
-          <h2 className="font-display text-lg font-bold">
+        <section className="rounded-2xl border-[3px] border-[#2ECC71] bg-[var(--node-fixed-soft)] p-5 text-center">
+          <CheckCircle2 className="mx-auto mb-2 h-7 w-7 text-[var(--node-fixed)]" />
+          <h2 className="font-display text-xl font-extrabold">
             Stepping stone repaired!
           </h2>
           <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            Milo solved the fresh check cleanly using your explanation. This
-            node is now marked green on your map.
+            Milo solved the fresh check cleanly using your explanation.
           </p>
           <div className="mt-4 flex justify-center">
             <Link
               href="/map"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
             >
               See Updated Map
               <ArrowRight className="h-4 w-4" />
@@ -269,10 +282,10 @@ function TeachStudioInner() {
       ) : (
         <form
           onSubmit={handleTeach}
-          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+          className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
         >
-          <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+          <label className="mb-2 flex items-center gap-1.5 font-display text-xs font-extrabold">
+            <Sparkles className="h-3.5 w-3.5 text-[#B98EFF]" />
             Explain this to Milo in your own everyday words
           </label>
           <textarea
@@ -280,23 +293,25 @@ function TeachStudioInner() {
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
             placeholder="No textbook jargon needed—pretend you're explaining it to a friend..."
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none transition focus:border-[var(--ink-primary)]"
+            className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none focus:border-[#B98EFF]"
           />
 
           {error && (
-            <p className="mt-2.5 text-xs text-[var(--node-root)]">{error}</p>
+            <p className="mt-2.5 text-xs font-semibold text-[var(--node-root)]">
+              {error}
+            </p>
           )}
 
           <div className="mt-3 flex justify-end">
             <button
               type="submit"
               disabled={loading || !explanation.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)] disabled:opacity-55"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-2.5 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105 disabled:opacity-55"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Milo is trying it out...
+                  Milo is trying it...
                 </>
               ) : (
                 <>
@@ -308,23 +323,22 @@ function TeachStudioInner() {
           </div>
         </form>
       )}
-    </main>
+    </div>
   );
 }
 
 export default function TeachPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      <Navbar />
+    <AppShell subtitle="Teach Milo" accent="purple">
       <Suspense
         fallback={
-          <div className="mx-auto max-w-3xl px-4 py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
+          <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
             Opening Milo&apos;s study room...
           </div>
         }
       >
         <TeachStudioInner />
       </Suspense>
-    </div>
+    </AppShell>
   );
 }

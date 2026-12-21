@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { DEMO_CASES } from "@/lib/demos";
 import { saveSession } from "@/lib/session";
 import { DiagnosisResult } from "@/lib/types";
 
 export default function CheckPage() {
   const router = useRouter();
-  const [subject, setSubject] = useState("Calculus");
+  const [subject, setSubject] = useState("Physics");
   const [problem, setProblem] = useState("");
   const [studentWork, setStudentWork] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,89 +50,92 @@ export default function CheckPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      <Navbar />
-
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
-        <div className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-            Step 1 of 4 · No Grades, Just Clarity
+    <AppShell subtitle="Check" accent="blue" graphPaper>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+            No grades · Just clarity
           </p>
-          <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight">
-            What are you trying to wrap your head around?
+          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight">
+            <span
+              className="marker-highlight"
+              style={{ "--marker-color": "#2B3CF0" } as React.CSSProperties}
+            >
+              Check
+            </span>{" "}
+            an Idea
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-            Paste a question and your rough thinking—even half-finished thoughts
-            work great. We will trace it back to one clear starting point.
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
+            Paste any question and how you thought through it—math, science,
+            code, or finance. We will trace it back to one clear stepping stone.
           </p>
         </div>
 
-        <div className="mb-6">
-          <p className="mb-2 font-mono text-[11px] uppercase text-[var(--ink-muted)]">
-            Or fill with an example:
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {DEMO_CASES.map((demo) => (
-              <button
-                key={demo.id}
-                type="button"
-                onClick={() => {
-                  setSubject(demo.subject);
-                  setProblem(demo.problem);
-                  setStudentWork(demo.studentWork);
-                  setError("");
-                }}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:border-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-              >
-                {demo.badge}
-              </button>
-            ))}
-          </div>
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          {DEMO_CASES.map((demo) => (
+            <button
+              key={demo.id}
+              type="button"
+              onClick={() => {
+                setSubject(demo.subject);
+                setProblem(demo.problem);
+                setStudentWork(demo.studentWork);
+                setError("");
+              }}
+              className="shrink-0 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-display text-xs font-bold transition hover:border-[#2B3CF0]"
+            >
+              {demo.badge}
+            </button>
+          ))}
         </div>
 
         <form
           onSubmit={handleAnalyze}
-          className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
+          className="space-y-4 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
         >
           <div>
-            <label className="mb-1.5 block text-xs font-semibold">Subject</label>
+            <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
+              Subject
+            </label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g., Physics, Calculus, Python, Biology"
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--ink-primary)]"
+              placeholder="e.g., Physics, Calculus, Python, Chemistry, Forex"
+              className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm font-medium outline-none focus:border-[#2B3CF0]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold">
+            <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
               Question or Topic{" "}
-              <span className="font-normal text-[var(--ink-muted)]">(optional)</span>
+              <span className="font-sans font-normal normal-case text-[var(--ink-muted)]">
+                (optional)
+              </span>
             </label>
             <textarea
               rows={2}
               value={problem}
               onChange={(e) => setProblem(e.target.value)}
-              placeholder="Paste the problem prompt or concept name..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-sm outline-none transition focus:border-[var(--ink-primary)]"
+              placeholder="Paste the problem prompt or concept..."
+              className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm outline-none focus:border-[#2B3CF0]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold">
+            <label className="mb-1.5 block font-display text-xs font-extrabold uppercase tracking-wide">
               Your Attempt or Rough Explanation
             </label>
             <textarea
-              rows={5}
+              rows={4}
               value={studentWork}
               onChange={(e) => setStudentWork(e.target.value)}
               placeholder="Walk through how you solved it, or explain how you think it works..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-sm leading-relaxed outline-none transition focus:border-[var(--ink-primary)]"
+              className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none focus:border-[#2B3CF0]"
             />
           </div>
 
           {error && (
-            <p className="rounded-xl border border-[var(--node-root)]/30 bg-[var(--node-root-soft)] p-3 text-xs text-[var(--node-root)]">
+            <p className="rounded-xl border-2 border-[var(--node-root)]/40 bg-[var(--node-root-soft)] p-3 text-xs font-semibold text-[var(--node-root)]">
               {error}
             </p>
           )}
@@ -140,22 +143,22 @@ export default function CheckPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3.5 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105 disabled:opacity-60"
           >
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Mapping prerequisites gently...
+                Tracing prerequisites...
               </>
             ) : (
               <>
-                Trace My Mental Model
+                Build My Prerequisite Map
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
         </form>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

@@ -3,19 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Compass,
-  GitBranch,
-  History,
-  MessageCircleHeart,
-  PlayCircle,
-  Sliders,
-} from "lucide-react";
-import { LAB_META } from "@/components/FaultLineSandbox";
-import { Navbar } from "@/components/Navbar";
+import { ArrowRight, History } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
 import { DEMO_CASES } from "@/lib/demos";
 import { loadSession, saveSession, StudySession } from "@/lib/session";
+
+const DEMO_CARD_THEMES = [
+  { tabBg: "bg-[#2B3CF0] text-white", border: "border-[#2B3CF0] dark:border-[#5C6CFF]", tag: "Calculus" },
+  { tabBg: "bg-[#FF7A1A] text-[#181A2A]", border: "border-[#FF7A1A]", tag: "Physics" },
+  { tabBg: "bg-[#2ECC71] text-[#181A2A]", border: "border-[#2ECC71]", tag: "CS · Code" },
+  { tabBg: "bg-[#FFC119] text-[#181A2A]", border: "border-[#FFC119]", tag: "Probability" },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -43,212 +41,144 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      <Navbar />
+    <AppShell subtitle="Home" accent="ink" graphPaper>
+      {/* Oversized Baseline Wordmark Banner */}
+      <div className="mb-6 border-b-[2.5px] border-[var(--ink-primary)] pb-2">
+        <div className="font-display text-5xl leading-none font-extrabold tracking-tighter sm:text-7xl">
+          feyn<span className="relative inline-block">map<span className="ml-1 inline-block h-3.5 w-3.5 rounded-full bg-[#FF7A1A] align-super sm:h-5 sm:w-5" /></span>
+        </div>
+      </div>
 
-      <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-        {savedSession && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <History className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
-              <span className="truncate">
-                <span className="text-[var(--ink-muted)]">Resume: </span>
-                <strong className="font-semibold">
-                  {savedSession.diagnosis.subject} · {savedSession.diagnosis.misconceptionTitle}
-                </strong>
-              </span>
-            </div>
-            <Link
-              href="/map"
-              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-[var(--cta-pop)] hover:underline"
-            >
-              Open Map
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        )}
+      {/* NEW Highlight Pill */}
+      <Link
+        href="/labs"
+        className="mb-7 inline-flex max-w-full items-center gap-2.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-4 pl-1.5 text-xs font-semibold shadow-xs transition hover:border-[var(--ink-primary)]"
+      >
+        <span className="rounded-full bg-[#FF7A1A] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#181A2A]">
+          NEW
+        </span>
+        <span className="truncate">23 Interactive Labs · PhET + Break-It →</span>
+      </Link>
 
-        <section className="mx-auto max-w-2xl text-center">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1 font-mono text-xs text-[var(--ink-muted)]">
-            4-Step Calm Learning Flow · Built for Any Subject
-          </p>
+      {/* Big Punchy Hero */}
+      <section className="max-w-2xl">
+        <h1 className="font-display text-4xl leading-[1.06] font-extrabold tracking-tight sm:text-6xl">
+          Science, math,
+          <br />
+          code and ideas,
+          <br />
+          made to click.
+        </h1>
 
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-            Stop grading answers.
-            <br />
-            Untangle the idea behind them.
-          </h1>
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
+          Prerequisite maps, live PhET simulations, video refreshers, and{" "}
+          <strong className="text-[var(--ink-primary)]">Milo</strong>—the
+          curious AI student you teach back until everything clicks. Free in
+          your browser.
+        </p>
 
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-            Paste any tricky problem—from Calculus to Forex or Code. Trace the
-            hidden prerequisite gap, play with live Break-It visual labs, watch
-            targeted video refreshers, and teach{" "}
-            <span className="font-medium text-[var(--ink-primary)]">Milo</span>{" "}
-            to lock it in.
-          </p>
-
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/check"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-pop)] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--cta-pop-hover)] sm:w-auto"
-            >
-              Check My Understanding
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-
-            <Link
-              href="/labs"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5 text-sm font-medium text-[var(--ink-primary)] transition hover:bg-[var(--bg-subtle)] sm:w-auto"
-            >
-              <Sliders className="h-4 w-4 text-[var(--ink-muted)]" />
-              Open Visual Labs (4)
-            </Link>
-          </div>
-        </section>
-
-        <section className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Link
             href="/check"
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--ink-muted)]"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-primary)] px-7 py-3.5 font-display text-sm font-bold text-[var(--bg-canvas)] transition hover:opacity-90"
           >
-            <Compass className="mb-3 h-5 w-5 text-[var(--ink-muted)]" />
-            <h2 className="font-display text-sm font-bold">1. Check</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-              Paste a question and your rough thinking—any topic, zero scary
-              scores.
-            </p>
-          </Link>
-
-          <Link
-            href="/map"
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--ink-muted)]"
-          >
-            <GitBranch className="mb-3 h-5 w-5 text-[var(--ink-muted)]" />
-            <h2 className="font-display text-sm font-bold">2. Map + Videos</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-              Pinpoint the root missing concept with direct YouTube lessons per
-              node.
-            </p>
+            Check my understanding
+            <ArrowRight className="h-4 w-4" />
           </Link>
 
           <Link
             href="/labs"
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--ink-muted)]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-7 py-3.5 font-display text-sm font-bold text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)]"
           >
-            <Sliders className="mb-3 h-5 w-5 text-[var(--ink-muted)]" />
-            <h2 className="font-display text-sm font-bold">3. Visual Labs</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-              Toggle broken assumptions on live models and watch what breaks.
-            </p>
+            See the 23 labs
           </Link>
+        </div>
+      </section>
 
+      {/* Resume Previous Session Banner */}
+      {savedSession && (
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            <History className="h-4 w-4 shrink-0 text-[#FF7A1A]" />
+            <span className="truncate">
+              <span className="text-[var(--ink-muted)]">Pick up: </span>
+              <strong className="font-semibold">
+                {savedSession.diagnosis.subject} · {savedSession.diagnosis.misconceptionTitle}
+              </strong>
+            </span>
+          </div>
           <Link
-            href="/teach"
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--ink-muted)]"
+            href="/map"
+            className="shrink-0 font-display text-xs font-bold text-[#FF7A1A] hover:underline"
           >
-            <MessageCircleHeart className="mb-3 h-5 w-5 text-[var(--ink-muted)]" />
-            <h2 className="font-display text-sm font-bold">4. Teach Milo</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-              Explain it simply and watch Milo test your rule on a fresh check.
-            </p>
+            Resume map →
           </Link>
-        </section>
+        </div>
+      )}
 
-        <section className="mt-14">
-          <div className="mb-4 flex items-end justify-between gap-2">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-                Interactive Break-It Sandboxes
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold">
-                Jump straight into a Visual Lab
-              </h2>
-            </div>
-            <Link
-              href="/labs"
-              className="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-            >
-              All Labs →
-            </Link>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {LAB_META.map((lab) => (
-              <Link
-                key={lab.id}
-                href={`/labs?lab=${lab.id}`}
-                className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--ink-muted)]"
+      {/* Folder-Tab Starter Misconceptions */}
+      <section className="mt-11">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+              Instant Starters · Zero Typing
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight">
+              <span
+                className="marker-highlight"
+                style={{ "--marker-color": "#2ECC71" } as React.CSSProperties}
               >
-                <div className="flex items-center justify-between">
-                  <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]">
-                    {lab.badge}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--cta-pop)]" />
-                </div>
-                <p className="mt-2.5 font-display text-sm font-bold">
-                  {lab.title}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
-                  {lab.subtitle}
-                </p>
-              </Link>
-            ))}
+                Explore a Map
+              </span>
+            </h2>
           </div>
-        </section>
+          <Link
+            href="/check"
+            className="font-display text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+          >
+            Or paste any topic →
+          </Link>
+        </div>
 
-        <section className="mt-14">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-                Instant Starters · Zero Typing Needed
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold">
-                Explore a full Prerequisite Map
-              </h2>
-            </div>
-            <Link
-              href="/check"
-              className="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-            >
-              Or enter your own topic →
-            </Link>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {DEMO_CASES.map((demo, idx) => (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {DEMO_CASES.map((demo, idx) => {
+            const theme = DEMO_CARD_THEMES[idx % DEMO_CARD_THEMES.length];
+            return (
               <button
                 key={demo.id}
                 type="button"
                 onClick={() => openDemo(idx)}
-                className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-left transition hover:border-[var(--ink-muted)]"
+                className="group text-left transition-transform hover:-translate-y-0.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-muted)]">
-                      {demo.badge}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
-                      <Sliders className="h-2.5 w-2.5" />
-                      Lab
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
-                      <PlayCircle className="h-2.5 w-2.5" />
-                      Videos
-                    </span>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--cta-pop)]" />
+                <div className="pl-3">
+                  <span
+                    className={`inline-block rounded-t-xl px-3.5 py-1 font-display text-xs font-extrabold ${theme.tabBg}`}
+                  >
+                    {theme.tag}
+                  </span>
                 </div>
-                <p className="mt-3 font-display text-base font-semibold">
-                  {demo.precomputed.misconceptionTitle}
-                </p>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-muted)]">
-                  {demo.problem}
-                </p>
+                <div
+                  className={`rounded-2xl border-[3px] bg-[var(--bg-surface)] p-4 sm:p-5 ${theme.border}`}
+                >
+                  <p className="font-display text-base font-extrabold leading-snug">
+                    {demo.precomputed.misconceptionTitle}
+                  </p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    {demo.problem}
+                  </p>
+                  <span className="mt-3 inline-flex items-center gap-1 font-display text-xs font-bold text-[var(--ink-primary)] group-hover:underline">
+                    Open map + lab →
+                  </span>
+                </div>
               </button>
-            ))}
-          </div>
-        </section>
-      </main>
-    </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <footer className="mt-10 border-t border-[var(--border-subtle)] pt-5 text-center font-mono text-[11px] text-[var(--ink-muted)]">
+        Gemini DAGs · Groq Fast Milo · 20 PhET HTML5 Sims · Live YouTube Refreshers
+      </footer>
+    </AppShell>
   );
 }

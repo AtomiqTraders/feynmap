@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw, Sliders } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { VideoResources } from "@/components/VideoResources";
+import { AppShell } from "@/components/AppShell";
 import { PrerequisiteCanvas } from "@/components/PrerequisiteCanvas";
-import { getDefaultSession, getEffectiveStatus, loadSession, StudySession } from "@/lib/session";
+import { VideoResources } from "@/components/VideoResources";
+import {
+  getDefaultSession,
+  getEffectiveStatus,
+  loadSession,
+  StudySession,
+} from "@/lib/session";
 
 export default function MapPage() {
   const [session, setSession] = useState<StudySession>(getDefaultSession);
@@ -34,50 +39,59 @@ export default function MapPage() {
   });
 
   const rootRepaired = repairedIds.includes(diagnosis.rootCauseNodeId);
+  const matchedPhet = selectedNode.phetSlug || diagnosis.recommendedPhetSlug || null;
+  const labHref = matchedPhet
+    ? `/labs?phet=${encodeURIComponent(matchedPhet)}`
+    : selectedNode.sandboxType
+    ? `/labs?lab=${encodeURIComponent(selectedNode.sandboxType)}`
+    : null;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      <Navbar />
-
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-              Step 2 of 4 · {diagnosis.subject} · {diagnosis.misconceptionCategory}
+    <AppShell subtitle="Map" accent="green">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 max-w-2xl">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+              {diagnosis.subject} · {diagnosis.misconceptionCategory}
             </p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {diagnosis.misconceptionTitle}
+            <h1 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <span
+                className="marker-highlight"
+                style={{ "--marker-color": "#2ECC71" } as React.CSSProperties}
+              >
+                {diagnosis.misconceptionTitle}
+              </span>
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
               {diagnosis.diagnosisSummary}
             </p>
           </div>
 
           <Link
             href="/check"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink-primary)]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            New Problem
+            New Check
           </Link>
         </div>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#2ECC71]/60 bg-[var(--node-fixed-soft)] px-4 py-2.5 text-xs">
+          <div className="flex min-w-0 items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--node-fixed)]" />
-            <span>
-              <strong className="font-semibold">Already clicking:</strong>{" "}
+            <span className="truncate">
+              <strong className="font-bold">Already clicking:</strong>{" "}
               {clickingNodes.length > 0
                 ? clickingNodes.map((n) => n.label).join(", ")
-                : "Tap any node below to start gently."}
+                : "Tap any stepping stone below."}
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+          <span className="font-mono text-[11px] font-bold">
             {clickingNodes.length}/{diagnosis.nodes.length} solid
           </span>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-5 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <PrerequisiteCanvas
               diagnosis={diagnosis}
@@ -85,19 +99,19 @@ export default function MapPage() {
               selectedNodeId={selectedNode.id}
               onSelectNode={setSelectedId}
             />
-            <p className="mt-2.5 text-center font-mono text-[11px] text-[var(--ink-muted)]">
-              Tap any stepping stone on the map to inspect it or teach it to Milo.
+            <p className="mt-2 text-center font-mono text-[11px] text-[var(--ink-muted)]">
+              Tap any node on the map to inspect videos, labs, or teach Milo.
             </p>
           </div>
 
-          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-5">
+          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 lg:col-span-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
                   Selected Stepping Stone
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
                     selectedStatus === "root"
                       ? "bg-[var(--node-root-soft)] text-[var(--node-root)]"
                       : selectedStatus === "shaky"
@@ -106,7 +120,7 @@ export default function MapPage() {
                   }`}
                 >
                   {selectedStatus === "root"
-                    ? "Root Stepping Stone"
+                    ? "Start Here"
                     : selectedStatus === "fixed"
                     ? "Repaired"
                     : selectedStatus === "mastered"
@@ -116,53 +130,53 @@ export default function MapPage() {
               </div>
 
               <div>
-                <h2 className="font-display text-xl font-bold">
+                <h2 className="font-display text-xl font-extrabold">
                   {selectedNode.label}
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)] sm:text-sm">
                   {selectedNode.summary}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
-                  Where Milo is stuck right now
+              <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                  Where Milo is stuck
                 </p>
-                <p className="mt-1 text-sm italic text-[var(--ink-primary)]">
+                <p className="mt-1 text-sm italic">
                   &ldquo;{selectedNode.miloBelief}&rdquo;
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[var(--bg-subtle)]/70 p-3.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                <span className="font-semibold text-[var(--ink-primary)]">
-                  Focus tip:{" "}
-                </span>
+              <div className="rounded-xl bg-[var(--bg-subtle)] p-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+                <strong className="text-[var(--ink-primary)]">Focus tip: </strong>
                 {diagnosis.cognitiveLoadNote}
               </div>
 
               <VideoResources node={selectedNode} subject={diagnosis.subject} />
             </div>
 
-            <div className="mt-6 space-y-2.5">
+            <div className="mt-5 space-y-2.5">
               {rootRepaired && (
-                <p className="rounded-xl bg-[var(--node-fixed-soft)] px-3 py-2 text-center text-xs font-medium text-[var(--node-fixed)]">
-                  Root idea repaired! You can now test any remaining node.
+                <p className="rounded-xl bg-[var(--node-fixed-soft)] px-3 py-2 text-center text-xs font-bold text-[var(--node-fixed)]">
+                  Root idea repaired!
                 </p>
               )}
 
-              {selectedNode.sandboxType && (
+              {labHref && (
                 <Link
-                  href={`/labs?lab=${encodeURIComponent(selectedNode.sandboxType)}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)] transition hover:bg-[var(--bg-subtle)]"
+                  href={labHref}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 font-display text-xs font-bold transition hover:border-[#FF7A1A]"
                 >
                   <Sliders className="h-3.5 w-3.5" />
-                  Open Interactive Visual Lab First
+                  {matchedPhet
+                    ? "Open PhET Simulation First"
+                    : "Open Break-It Lab First"}
                 </Link>
               )}
 
               <Link
                 href={`/teach?node=${encodeURIComponent(selectedNode.id)}`}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF7A1A] px-5 py-3.5 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
               >
                 {selectedStatus === "fixed"
                   ? "Review With Milo Again"
@@ -172,7 +186,7 @@ export default function MapPage() {
             </div>
           </aside>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
