@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@andresaya/edge-tts": "^1.9.2",
     "@google/genai": "^3.12.0",
     "@xyflow/react": "^13.1.0",
     "lucide-react": "^1.94.0",

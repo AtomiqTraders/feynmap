@@ -22,6 +22,9 @@ import {
   StudySession,
 } from "@/lib/session";
 import { TeachResponse } from "@/lib/types";
+import { MiloVoiceMic } from "@/components/MiloVoiceMic";
+import { MiloSpeakButton, MiloVoiceToggle } from "@/components/MiloSpeakButton";
+import { speakAsMilo, stopMiloSpeech } from "@/lib/voice";
 import { recordMiloAttempt } from "@/lib/progress";
 
 interface ChatTurn {
@@ -54,6 +57,8 @@ function TeachStudioInner() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [latestResult, setLatestResult] = useState<TeachResponse | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [autoVoice, setAutoVoice] = useState(false);
+  useEffect(() => () => stopMiloSpeech(), []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -85,6 +90,7 @@ function TeachStudioInner() {
   const masteryScore = latestResult?.masteryScore ?? (session.repairedIds.includes(node.id) ? 95 : 0);
 
   const resetThread = () => {
+    stopMiloSpeech();
     setTurns([]);
     setLatestResult(null);
     setExplanation("");
@@ -122,6 +128,7 @@ function TeachStudioInner() {
         { role: "milo", text: json.miloReply, response: json },
       ]);
       setLatestResult(json);
+      if (autoVoice) void speakAsMilo(json.miloReply);
       recordMiloAttempt({ nodeId: node.id, nodeLabel: node.label, subject: session.diagnosis.subject, masteryScore: json.masteryScore, passed: json.transferPassed });
       setExplanation("");
 
@@ -151,6 +158,7 @@ function TeachStudioInner() {
           <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
             Attempt {attempts} · Mastery {masteryScore}%
           </span>
+          <MiloVoiceToggle enabled={autoVoice} onToggle={() => { if (autoVoice) stopMiloSpeech(); setAutoVoice((v) => !v); }} />
           {turns.length > 0 && (
             <button
               type="button"
@@ -265,9 +273,9 @@ function TeachStudioInner() {
                     className="rounded-2xl border-[3px] border-[#B98EFF]/60 bg-[var(--bg-surface)] p-4 sm:p-5"
                   >
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-sm font-extrabold">
+                      <div className="flex items-center gap-2"><span className="font-display text-sm font-extrabold">
                         Milo
-                      </span>
+                      </span><MiloSpeakButton text={turn.text} /></div>
                       <div className="flex items-center gap-2">
                         {turn.response && (
                           <span
@@ -404,7 +412,8 @@ function TeachStudioInner() {
                 </p>
               )}
 
-              <div className="mt-3 flex justify-end">
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <MiloVoiceMic value={explanation} onChange={setExplanation} disabled={loading} onError={setError} />
                 <button
                   type="submit"
                   disabled={loading || !explanation.trim()}
