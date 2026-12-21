@@ -44,6 +44,8 @@ function buildGentleHint(expectedPrinciple: string): string {
 function TeachStudioInner() {
   const searchParams = useSearchParams();
   const requestedNodeId = searchParams.get("node");
+  const fromLearn = searchParams.get("from") === "learn";
+  const returnHref = fromLearn ? "/learn" : "/map";
 
   const [session, setSession] = useState<StudySession>(getDefaultSession);
   const [explanation, setExplanation] = useState("");
@@ -135,11 +137,11 @@ function TeachStudioInner() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          href="/map"
+          href={returnHref}
           className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Map
+          {fromLearn ? "Back to Roadmap" : "Back to Map"}
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -351,10 +353,10 @@ function TeachStudioInner() {
                   Practice Again
                 </button>
                 <Link
-                  href="/map"
+                  href={returnHref}
                   className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
                 >
-                  See Updated Map
+                  {fromLearn ? "Back to Roadmap" : "See Updated Map"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
