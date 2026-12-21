@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 
-type AccentKey = "ink" | "orange" | "green" | "blue" | "purple" | "yellow";
+type AccentKey = "ink" | "orange" | "teal" | "green" | "blue" | "purple" | "yellow";
 
 const FRAME_STYLES: Record<AccentKey, { border: string; flash: string }> = {
   ink: {
@@ -15,6 +15,10 @@ const FRAME_STYLES: Record<AccentKey, { border: string; flash: string }> = {
   orange: {
     border: "border-[#FF7A1A]",
     flash: "rgba(255, 122, 26, 0.42)",
+  },
+  teal: {
+    border: "border-[#14B8A6]",
+    flash: "rgba(20, 184, 166, 0.42)",
   },
   green: {
     border: "border-[#2ECC71]",
@@ -42,6 +46,14 @@ const DOCK_ITEMS = [
     bg: "bg-[#FF7A1A]",
     text: "text-[#181A2A]",
     flash: "rgba(255, 122, 26, 0.42)",
+  },
+  {
+    href: "/learn",
+    top: "∞",
+    label: "Learn",
+    bg: "bg-[#14B8A6]",
+    text: "text-[#181A2A]",
+    flash: "rgba(20, 184, 166, 0.42)",
   },
   {
     href: "/map",
@@ -171,7 +183,7 @@ export function AppShell({
         aria-label="Primary navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2 pt-1.5 pb-2 backdrop-blur sm:px-6"
       >
-        <div className="mx-auto grid w-full max-w-3xl grid-cols-5 gap-1.5 sm:gap-2.5 lg:max-w-4xl">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-6 gap-1 sm:gap-2 lg:max-w-5xl">
           {DOCK_ITEMS.map((item) => {
             const active = pathname === item.href;
             const isPressed = pressedHref === item.href;
@@ -180,7 +192,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => handleDockClick(item.href, item.flash)}
-                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-2 sm:py-2.5 ${
+                className={`relative flex flex-col items-center justify-center rounded-2xl px-0.5 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 ${
                   item.bg
                 } ${item.text} ${
                   isPressed
