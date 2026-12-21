@@ -2,8 +2,11 @@ import { DEMO_CASES } from "./demos";
 import { DiagnosisResult, NodeStatus, PrereqNode } from "./types";
 
 const STORAGE_KEY = "feynmap-active-session-v1";
+const JOURNAL_KEY = "feynmap-study-journal-v1";
+const MAX_JOURNAL_ITEMS = 12;
 
 export interface StudySession {
+  id: string;
   problem: string;
   studentWork: string;
   diagnosis: DiagnosisResult;
@@ -11,9 +14,19 @@ export interface StudySession {
   updatedAt: number;
 }
 
+function makeSessionId(diagnosis: DiagnosisResult, problem: string): string {
+  const seed = `${diagnosis.subject}|${diagnosis.misconceptionTitle}|${problem}`.toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return `sess-${hash.toString(36)}`;
+}
+
 export function getDefaultSession(): StudySession {
   const demo = DEMO_CASES[0];
   return {
+    id: makeSessionId(demo.precomputed, demo.problem),
     problem: demo.problem,
     studentWork: demo.studentWork,
     diagnosis: demo.precomputed,
@@ -27,24 +40,73 @@ export function loadSession(): StudySession {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultSession();
-    const parsed = JSON.parse(raw) as StudySession;
+    const parsed = JSON.parse(raw) as Partial<StudySession>;
     if (!parsed?.diagnosis?.nodes?.length) return getDefaultSession();
+    const problem = parsed.problem ?? parsed.diagnosis.targetConcept;
     return {
-      ...parsed,
+      id: parsed.id || makeSessionId(parsed.diagnosis as DiagnosisResult, problem),
+      problem,
+      studentWork: parsed.studentWork ?? "",
+      diagnosis: parsed.diagnosis as DiagnosisResult,
       repairedIds: Array.isArray(parsed.repairedIds) ? parsed.repairedIds : [],
+      updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : Date.now(),
     };
   } catch {
     return getDefaultSession();
   }
 }
 
-export function saveSession(session: StudySession): void {
+export function loadJournal(): StudySession[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(JOURNAL_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw) as StudySession[];
+    return Array.isArray(list) ? list.filter((s) => s?.diagnosis?.nodes?.length) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJournal(list: StudySession[]): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    window.localStorage.setItem(JOURNAL_KEY, JSON.stringify(list.slice(0, MAX_JOURNAL_ITEMS)));
   } catch {
-    // ignore storage quota issues
+    // ignore storage quota errors
   }
+}
+
+export function saveSession(session: Omit<StudySession, "id"> & { id?: string }): StudySession {
+  const normalized: StudySession = {
+    ...session,
+    id: session.id || makeSessionId(session.diagnosis, session.problem),
+    repairedIds: Array.isArray(session.repairedIds) ? session.repairedIds : [],
+    updatedAt: session.updatedAt || Date.now(),
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    } catch {
+      // ignore storage quota errors
+    }
+    const existing = loadJournal().filter((item) => item.id !== normalized.id);
+    writeJournal([normalized, ...existing]);
+  }
+  return normalized;
+}
+
+export function activateJournalSession(id: string): StudySession | null {
+  const match = loadJournal().find((item) => item.id === id);
+  if (!match) return null;
+  return saveSession({ ...match, updatedAt: Date.now() });
+}
+
+export function deleteJournalEntry(id: string): StudySession[] {
+  const next = loadJournal().filter((item) => item.id !== id);
+  writeJournal(next);
+  return next;
 }
 
 export function markNodeRepaired(nodeId: string): StudySession {
@@ -52,13 +114,11 @@ export function markNodeRepaired(nodeId: string): StudySession {
   const nextIds = current.repairedIds.includes(nodeId)
     ? current.repairedIds
     : [...current.repairedIds, nodeId];
-  const updated: StudySession = {
+  return saveSession({
     ...current,
     repairedIds: nextIds,
     updatedAt: Date.now(),
-  };
-  saveSession(updated);
-  return updated;
+  });
 }
 
 export function getEffectiveStatus(

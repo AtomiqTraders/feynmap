@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
@@ -66,9 +66,37 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const mountedRef = useRef(false);
+  const [tabPulse, setTabPulse] = useState(false);
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    setTabPulse(true);
+    const timer = window.setTimeout(() => setTabPulse(false), 340);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
+      {tabPulse && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/45 backdrop-blur-[1px] transition-opacity"
+        >
+          <div className="flex items-center gap-3 rounded-full border-[3px] border-[#FF7A1A] bg-[var(--bg-surface)] px-5 py-2.5 shadow-lg">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" className="animate-pulse">
+              <path d="M9 22L16 15.5L23 10" stroke="#585D73" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="9" cy="22" r="3.8" fill="#FF7A1A" />
+              <circle cx="16" cy="15.5" r="3.3" fill="#2B3CF0" />
+              <circle cx="23" cy="10" r="3.5" fill="#2ECC71" />
+            </svg>
+            <span className="font-display text-sm font-extrabold tracking-tight">feynmap</span>
+          </div>
+        </div>
+      )}
       {/* Fluid Header: Phone -> Tablet -> Laptop -> TV */}
       <header className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 pt-3 pb-2.5 sm:px-6 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center gap-2 whitespace-nowrap leading-none">

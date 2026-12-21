@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, RotateCcw, Sliders } from "lucide-react";
+import { ArrowRight, BookMarked, CheckCircle2, RotateCcw, Sliders } from "lucide-react";
+import { JournalDrawer } from "@/components/JournalDrawer";
 import { AppShell } from "@/components/AppShell";
 import { PrerequisiteCanvas } from "@/components/PrerequisiteCanvas";
 import { VideoResources } from "@/components/VideoResources";
@@ -18,6 +19,7 @@ export default function MapPage() {
   const [selectedId, setSelectedId] = useState<string>(
     getDefaultSession().diagnosis.rootCauseNodeId
   );
+  const [journalOpen, setJournalOpen] = useState(false);
 
   useEffect(() => {
     const loaded = loadSession();
@@ -67,13 +69,23 @@ export default function MapPage() {
             </p>
           </div>
 
-          <Link
-            href="/check"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            New Check
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setJournalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2ECC71] bg-[var(--bg-surface)] px-3.5 py-2 font-display text-xs font-bold transition hover:bg-[var(--node-fixed-soft)]"
+            >
+              <BookMarked className="h-3.5 w-3.5 text-[#2ECC71]" />
+              Journal
+            </button>
+            <Link
+              href="/check"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              New Check
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#2ECC71]/60 bg-[var(--node-fixed-soft)] px-4 py-2.5 text-xs">
@@ -187,6 +199,16 @@ export default function MapPage() {
           </aside>
         </div>
       </div>
+      <JournalDrawer
+        open={journalOpen}
+        onClose={() => setJournalOpen(false)}
+        activeSessionId={session.id}
+        onSelectSession={(next) => {
+          setSession(next);
+          const root = next.diagnosis.nodes.find((n) => n.id === next.diagnosis.rootCauseNodeId) ?? next.diagnosis.nodes[0];
+          if (root) setSelectedId(root.id);
+        }}
+      />
     </AppShell>
   );
 }
