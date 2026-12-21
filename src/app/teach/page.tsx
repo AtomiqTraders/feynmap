@@ -45,7 +45,7 @@ function TeachStudioInner() {
   const searchParams = useSearchParams();
   const requestedNodeId = searchParams.get("node");
   const fromLearn = searchParams.get("from") === "learn";
-  const returnHref = fromLearn ? "/learn" : "/map";
+  const returnHref = fromLearn ? "/learn/roadmap" : "/map";
 
   const [session, setSession] = useState<StudySession>(getDefaultSession);
   const [explanation, setExplanation] = useState("");
