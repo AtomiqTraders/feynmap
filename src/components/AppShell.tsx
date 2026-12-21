@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 
-type AccentKey = "ink" | "orange" | "green" | "blue" | "purple";
+type AccentKey = "ink" | "orange" | "green" | "blue" | "purple" | "yellow";
 
 const FRAME_STYLES: Record<AccentKey, string> = {
   ink: "border-[#181A2A] dark:border-[#F5F4F0]",
@@ -13,6 +13,7 @@ const FRAME_STYLES: Record<AccentKey, string> = {
   green: "border-[#2ECC71]",
   blue: "border-[#2B3CF0] dark:border-[#5C6CFF]",
   purple: "border-[#B98EFF]",
+  yellow: "border-[#FFC119]",
 };
 
 const DOCK_ITEMS = [

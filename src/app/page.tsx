@@ -286,8 +286,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-center font-mono text-[11px] text-[var(--ink-muted)]">
-        Gemini Flash (DAGs) · Groq (Fast Milo) · 20 PhET HTML5 Sims · Live YouTube Refreshers
+      <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 font-mono text-[11px] text-[var(--ink-muted)]">
+        <span>Gemini Flash (DAGs) · Groq (Fast Milo) · 20 PhET HTML5 Sims · YouTube Refreshers</span>
+        <Link
+          href="/eval"
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FFC119] bg-[var(--bg-surface)] px-3.5 py-1 font-display text-xs font-extrabold text-[var(--ink-primary)] transition hover:bg-[#FFC119] hover:text-[#181A2A]"
+        >
+          15-Case Judge Benchmark →
+        </Link>
       </footer>
     </AppShell>
   );
