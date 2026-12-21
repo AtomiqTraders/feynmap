@@ -156,6 +156,8 @@ export default function MapPage() {
               >
                 {selectedStatus === "fixed"
                   ? "Review With Milo Again"
+                  : selectedNode.sandboxType
+                  ? "Open Visual Lab & Teach Milo"
                   : "Teach Milo This Concept"}
                 <ArrowRight className="h-4 w-4" />
               </Link>

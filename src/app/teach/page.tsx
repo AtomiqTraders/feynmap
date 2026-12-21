@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { VideoResources } from "@/components/VideoResources";
+import { FaultLineSandbox } from "@/components/FaultLineSandbox";
 import {
   getDefaultSession,
   loadSession,
@@ -144,6 +145,8 @@ function TeachStudioInner() {
           <VideoResources node={node} subject={session.diagnosis.subject} collapsible />
         </div>
       </section>
+
+      <FaultLineSandbox type={node.sandboxType} />
 
       {turns.length > 0 && (
         <section className="mb-6 space-y-4">
