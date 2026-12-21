@@ -135,13 +135,9 @@ export function SplashLoader({
       </div>
 
       <div className="flex w-full max-w-xs flex-col items-center gap-4">
-        <div className="flex flex-col items-center leading-none">
-          <span className="h-5 w-5 rounded-full bg-[#FF7A1A]" />
-          <span className="mt-1 font-display text-5xl font-extrabold tracking-tight">
-            i
-          </span>
-          <span className="mt-1 font-display text-4xl font-extrabold tracking-tight">
-            feynmap
+        <div className="flex items-center justify-center leading-none">
+          <span className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+            feyn<span className="relative inline-block">map<span className="ml-1 inline-block h-2.5 w-2.5 rounded-full bg-[#FF7A1A] align-super" /></span>
           </span>
         </div>
 
@@ -157,7 +153,7 @@ export function SplashLoader({
       </div>
 
       <p className="font-mono text-[11px] text-[#A7AEC9]">
-        ConstructEd 2026 · Multi-Engine Study Lab
+        Built by Grimm · Multi-Engine Study OS
       </p>
     </div>
   );
