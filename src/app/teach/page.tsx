@@ -1,0 +1,311 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Send,
+  Sparkles,
+} from "lucide-react";
+import { Navbar } from "@/components/Navbar";
+import {
+  getDefaultSession,
+  loadSession,
+  markNodeRepaired,
+  StudySession,
+} from "@/lib/session";
+import { TeachResponse } from "@/lib/types";
+
+interface ChatTurn {
+  role: "student" | "milo";
+  text: string;
+  response?: TeachResponse;
+}
+
+function TeachStudioInner() {
+  const searchParams = useSearchParams();
+  const requestedNodeId = searchParams.get("node");
+
+  const [session, setSession] = useState<StudySession>(getDefaultSession);
+  const [explanation, setExplanation] = useState("");
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [latestResult, setLatestResult] = useState<TeachResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setSession(loadSession());
+    setTurns([]);
+    setLatestResult(null);
+    setExplanation("");
+    setError("");
+  }, [requestedNodeId]);
+
+  const node =
+    session.diagnosis.nodes.find((n) => n.id === requestedNodeId) ??
+    session.diagnosis.nodes.find(
+      (n) => n.id === session.diagnosis.rootCauseNodeId
+    ) ??
+    session.diagnosis.nodes[0];
+
+  const handleTeach = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = explanation.trim();
+    if (!clean) return;
+
+    setLoading(true);
+    setError("");
+
+    const historyPayload = turns.map((t) => ({ role: t.role, text: t.text }));
+
+    try {
+      const res = await fetch("/api/teach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          node,
+          explanation: clean,
+          history: historyPayload,
+        }),
+      });
+      const json = (await res.json()) as TeachResponse & { error?: string };
+      if (!res.ok) throw new Error(json.error || "Milo could not respond.");
+
+      setTurns((prev) => [
+        ...prev,
+        { role: "student", text: clean },
+        { role: "milo", text: json.miloReply, response: json },
+      ]);
+      setLatestResult(json);
+      setExplanation("");
+
+      if (json.transferPassed) {
+        const updated = markNodeRepaired(node.id);
+        setSession(updated);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <Link
+          href="/map"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink-primary)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Prerequisite Map
+        </Link>
+
+        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--ink-muted)]">
+          1-on-1 Focus · Milo
+        </span>
+      </div>
+
+      <section className="mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+          Teaching One Concept At A Time
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight">
+          {node.label}
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{node.summary}</p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+              Milo&apos;s current belief
+            </p>
+            <p className="mt-1 text-sm italic">
+              &ldquo;{node.miloBelief}&rdquo;
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+              Milo&apos;s test check
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+              {node.transferProblem}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {turns.length > 0 && (
+        <section className="mb-6 space-y-4">
+          {turns.map((turn, idx) =>
+            turn.role === "student" ? (
+              <div key={idx} className="flex justify-end">
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm leading-relaxed">
+                  <p className="mb-1 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                    Your Explanation
+                  </p>
+                  {turn.text}
+                </div>
+              </div>
+            ) : (
+              <div
+                key={idx}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              >
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold">Milo</span>
+                  {turn.response && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        turn.response.transferPassed
+                          ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
+                          : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
+                      }`}
+                    >
+                      {turn.response.transferPassed
+                        ? "Clicked for Milo"
+                        : "Still fuzzy for Milo"}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-sm leading-relaxed">{turn.text}</p>
+
+                {turn.response?.transferAttempt && (
+                  <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                    <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                      Milo tries the fresh check using your rule
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed">
+                      {turn.response.transferAttempt}
+                    </p>
+                    {turn.response.failureTrace && (
+                      <p className="mt-2 text-xs text-[var(--node-root)]">
+                        Where it got fuzzy: {turn.response.failureTrace}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {turn.response && (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {turn.response.diff.understood.length > 0 && (
+                      <div className="rounded-xl bg-[var(--node-fixed-soft)] p-3 text-xs">
+                        <p className="mb-1 font-mono text-[10px] font-semibold uppercase text-[var(--node-fixed)]">
+                          Clicking
+                        </p>
+                        <ul className="space-y-1 text-[var(--ink-primary)]">
+                          {turn.response.diff.understood.map((u, i) => (
+                            <li key={i}>• {u}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {turn.response.diff.missing.length > 0 && (
+                      <div className="rounded-xl bg-[var(--node-shaky-soft)] p-3 text-xs">
+                        <p className="mb-1 font-mono text-[10px] font-semibold uppercase text-[var(--node-shaky)]">
+                          Still Fuzzy
+                        </p>
+                        <ul className="space-y-1 text-[var(--ink-primary)]">
+                          {turn.response.diff.missing.map((m, i) => (
+                            <li key={i}>• {m}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          )}
+        </section>
+      )}
+
+      {latestResult?.transferPassed ? (
+        <section className="rounded-2xl border border-[var(--node-fixed)]/40 bg-[var(--node-fixed-soft)] p-5 text-center">
+          <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-[var(--node-fixed)]" />
+          <h2 className="font-display text-lg font-bold">
+            Stepping stone repaired!
+          </h2>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">
+            Milo solved the fresh check cleanly using your explanation. This
+            node is now marked green on your map.
+          </p>
+          <div className="mt-4 flex justify-center">
+            <Link
+              href="/map"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)]"
+            >
+              See Updated Map
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <form
+          onSubmit={handleTeach}
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+        >
+          <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
+            <Sparkles className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+            Explain this to Milo in your own everyday words
+          </label>
+          <textarea
+            rows={3}
+            value={explanation}
+            onChange={(e) => setExplanation(e.target.value)}
+            placeholder="No textbook jargon needed—pretend you're explaining it to a friend..."
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none transition focus:border-[var(--ink-primary)]"
+          />
+
+          {error && (
+            <p className="mt-2.5 text-xs text-[var(--node-root)]">{error}</p>
+          )}
+
+          <div className="mt-3 flex justify-end">
+            <button
+              type="submit"
+              disabled={loading || !explanation.trim()}
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)] disabled:opacity-55"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Milo is trying it out...
+                </>
+              ) : (
+                <>
+                  Teach Milo
+                  <Send className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      )}
+    </main>
+  );
+}
+
+export default function TeachPage() {
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
+      <Navbar />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-3xl px-4 py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
+            Opening Milo&apos;s study room...
+          </div>
+        }
+      >
+        <TeachStudioInner />
+      </Suspense>
+    </div>
+  );
+}

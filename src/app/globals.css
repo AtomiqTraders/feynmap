@@ -6,35 +6,39 @@
 :root {
   --bg-canvas: #F7F6F2;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EFEDE6;
-  --border-subtle: #E4E2DC;
-  --dot-grid: #DDDAD0;
-  --ink-primary: #12151C;
-  --ink-muted: #5B6270;
-  --accent: #2563EB;
-  --status-root: #DC2626;
-  --status-root-soft: #FEF2F2;
-  --status-shaky: #D97706;
-  --status-shaky-soft: #FFFBEB;
-  --status-fixed: #059669;
-  --status-fixed-soft: #ECFDF5;
+  --bg-subtle: #ECEFE9;
+  --border-subtle: #DCE1DA;
+  --dot-grid: #D7DDD4;
+  --ink-primary: #16221F;
+  --ink-muted: #52635E;
+  --cta-pop: #E05A2B;
+  --cta-pop-hover: #C94D22;
+  --cta-pop-soft: #FDF0EB;
+  --node-fixed: #2B7A5B;
+  --node-fixed-soft: #EAF5F0;
+  --node-shaky: #9A6B2F;
+  --node-shaky-soft: #FAF4E8;
+  --node-root: #D95338;
+  --node-root-soft: #FDF0EB;
 }
 
 .dark {
-  --bg-canvas: #0B0E14;
-  --bg-surface: #131722;
-  --bg-subtle: #1B2130;
-  --border-subtle: #252D3F;
-  --dot-grid: #1E2536;
-  --ink-primary: #F1F5F9;
-  --ink-muted: #94A3B8;
-  --accent: #3B82F6;
-  --status-root: #F87171;
-  --status-root-soft: #2A1215;
-  --status-shaky: #FBBF24;
-  --status-shaky-soft: #291E0B;
-  --status-fixed: #34D399;
-  --status-fixed-soft: #0C261D;
+  --bg-canvas: #0D1210;
+  --bg-surface: #141C19;
+  --bg-subtle: #1C2723;
+  --border-subtle: #273630;
+  --dot-grid: #202E29;
+  --ink-primary: #EDF2EF;
+  --ink-muted: #93A69E;
+  --cta-pop: #F06A38;
+  --cta-pop-hover: #FF7B4A;
+  --cta-pop-soft: #2D1912;
+  --node-fixed: #4ADE80;
+  --node-fixed-soft: #10261D;
+  --node-shaky: #EAB308;
+  --node-shaky-soft: #26200E;
+  --node-root: #F47A5B;
+  --node-root-soft: #2D1912;
 }
 
 @theme inline {
@@ -51,6 +55,24 @@ body {
 }
 
 .bg-lab-grid {
-  background-image: radial-gradient(var(--dot-grid) 1.25px, transparent 1.25px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(var(--dot-grid) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: var(--bg-surface) !important;
+  color: var(--ink-primary) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  fill: var(--ink-primary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: var(--bg-subtle) !important;
 }

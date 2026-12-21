@@ -14,26 +14,26 @@ export function BrandMark({ size = 28 }: { size?: number }) {
         width="32"
         height="32"
         rx="8"
-        className="fill-[#12151C] dark:fill-[#1B2130] stroke-[#252D3F]"
+        className="fill-[#16221F] dark:fill-[#1C2723] stroke-[#273630]"
         strokeWidth="1"
       />
       <path
         d="M9 22L16 15.5L23 10"
-        stroke="#3B82F6"
-        strokeWidth="2.4"
+        stroke="#8FA39A"
+        strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
         d="M16 15.5L23 21.5"
-        stroke="#64748B"
+        stroke="#52635E"
         strokeWidth="2"
         strokeLinecap="round"
         strokeDasharray="2.5 2.5"
       />
-      <circle cx="9" cy="22" r="3.6" fill="#EF4444" />
-      <circle cx="16" cy="15.5" r="3.2" fill="#F59E0B" />
-      <circle cx="23" cy="10" r="3.2" fill="#3B82F6" />
-      <circle cx="23" cy="21.5" r="2.6" fill="#10B981" />
+      <circle cx="9" cy="22" r="3.6" fill="#E05A2B" />
+      <circle cx="16" cy="15.5" r="3.1" fill="#EDF2EF" />
+      <circle cx="23" cy="10" r="3.1" fill="#4ADE80" />
+      <circle cx="23" cy="21.5" r="2.6" fill="#8FA39A" />
     </svg>
   );
 }
