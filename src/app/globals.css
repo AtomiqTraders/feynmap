@@ -252,3 +252,30 @@ body {
 .animate-feynmap-frame-flash {
   animation: feynmap-frame-flash 520ms ease-out;
 }
+
+@keyframes feynmap-pendulum-swing {
+  0% {
+    transform: rotate(-34deg);
+  }
+  100% {
+    transform: rotate(34deg);
+  }
+}
+
+@keyframes feynmap-cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-feynmap-pendulum {
+  transform-origin: 60px 18px;
+  animation: feynmap-pendulum-swing 1.05s ease-in-out infinite alternate;
+}
+
+.animate-feynmap-cursor {
+  animation: feynmap-cursor-blink 0.75s step-end infinite;
+}
