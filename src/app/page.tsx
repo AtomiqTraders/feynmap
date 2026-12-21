@@ -1,15 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  ArrowRight, Camera, Compass, FlaskConical, Mic, Play, Sparkles, TrendingUp, Wrench,
+  ArrowRight, Camera, Compass, FlaskConical, Mic, Play, TrendingUp, Wrench,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { SplashLoader } from "@/components/SplashLoader";
-import { DEMO_CASES } from "@/lib/demos";
 import { getLearnerSnapshot } from "@/lib/progress";
-import { saveSession } from "@/lib/session";
 
 const FEATURES = [
   { n: "01", href: "/check", color: "#2B3CF0", Icon: Camera, title: "Check (Text + Photo)", desc: "Paste work or snap a notebook photo. Grade-calibrated prerequisite maps—never over-abstracted." },
@@ -29,7 +26,6 @@ interface ResumeCard {
 }
 
 export default function HomePage() {
-  const router = useRouter();
   const [showSplash, setShowSplash] = useState(false);
   const [resume, setResume] = useState<ResumeCard | null>(null);
 
@@ -73,28 +69,15 @@ export default function HomePage() {
     try { sessionStorage.setItem("feynmap-booted-v1", "1"); } catch {}
   }, []);
 
-  const openDemo = (demo: (typeof DEMO_CASES)[number]) => {
-    saveSession({
-      id: `demo-${demo.id}`,
-      gradeLevel: demo.precomputed.gradeLevel || "Self-Paced",
-      problem: demo.problem,
-      studentWork: demo.studentWork,
-      diagnosis: demo.precomputed,
-      repairedIds: [],
-      updatedAt: Date.now(),
-    });
-    router.push("/map");
-  };
-
   return (
     <>
       {showSplash && <SplashLoader onDone={finishSplash} />}
       <AppShell subtitle="Home" accent="ink" graphPaper>
         <div className="mx-auto max-w-5xl space-y-8">
           <section className="space-y-5 pt-1">
-            <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold">
-              <span className="rounded-full bg-[#FF7A1A] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#181A2A]">OPEN OS</span>
-              <span className="truncate">Check · Learn · Build · 23 Free Labs · Milo</span>
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold sm:px-3 sm:text-xs">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FF7A1A] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#181A2A]">STUDY OS</span>
+              <span className="truncate whitespace-nowrap">Learn · Build · Labs · Milo</span>
             </div>
 
             <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
@@ -162,24 +145,6 @@ export default function HomePage() {
                     Open <ArrowRight className="h-3 w-3" />
                   </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-3 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
-                <Sparkles className="h-3.5 w-3.5 text-[#FF7A1A]" /> 3-Second Instant Map Demos (Zero API Wait)
-              </p>
-              <Link href="/space" className="font-mono text-[11px] font-bold text-[#8B5CF6] hover:underline">Open My Space →</Link>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {DEMO_CASES.map((d) => (
-                <button key={d.id} type="button" onClick={() => openDemo(d)} className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-left transition hover:border-[#2ECC71]">
-                  <span className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">{d.badge}</span>
-                  <p className="mt-0.5 font-display text-sm font-extrabold">{d.precomputed.misconceptionTitle}</p>
-                  <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-muted)]">{d.precomputed.targetConcept}</p>
-                </button>
               ))}
             </div>
           </section>
