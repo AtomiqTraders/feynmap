@@ -7,13 +7,31 @@ import { ThemeToggle } from "./ThemeToggle";
 
 type AccentKey = "ink" | "orange" | "green" | "blue" | "purple" | "yellow";
 
-const FRAME_STYLES: Record<AccentKey, string> = {
-  ink: "border-[#181A2A] dark:border-[#F5F4F0]",
-  orange: "border-[#FF7A1A]",
-  green: "border-[#2ECC71]",
-  blue: "border-[#2B3CF0] dark:border-[#5C6CFF]",
-  purple: "border-[#B98EFF]",
-  yellow: "border-[#FFC119]",
+const FRAME_STYLES: Record<AccentKey, { border: string; flash: string }> = {
+  ink: {
+    border: "border-[#181A2A] dark:border-[#F5F4F0]",
+    flash: "rgba(255, 122, 26, 0.32)",
+  },
+  orange: {
+    border: "border-[#FF7A1A]",
+    flash: "rgba(255, 122, 26, 0.42)",
+  },
+  green: {
+    border: "border-[#2ECC71]",
+    flash: "rgba(46, 204, 113, 0.42)",
+  },
+  blue: {
+    border: "border-[#2B3CF0] dark:border-[#5C6CFF]",
+    flash: "rgba(43, 60, 240, 0.42)",
+  },
+  purple: {
+    border: "border-[#B98EFF]",
+    flash: "rgba(185, 142, 255, 0.42)",
+  },
+  yellow: {
+    border: "border-[#FFC119]",
+    flash: "rgba(255, 193, 25, 0.45)",
+  },
 };
 
 const DOCK_ITEMS = [
@@ -23,6 +41,7 @@ const DOCK_ITEMS = [
     label: "Labs",
     bg: "bg-[#FF7A1A]",
     text: "text-[#181A2A]",
+    flash: "rgba(255, 122, 26, 0.42)",
   },
   {
     href: "/map",
@@ -30,6 +49,7 @@ const DOCK_ITEMS = [
     label: "Graph",
     bg: "bg-[#2ECC71]",
     text: "text-[#181A2A]",
+    flash: "rgba(46, 204, 113, 0.42)",
   },
   {
     href: "/check",
@@ -37,6 +57,7 @@ const DOCK_ITEMS = [
     label: "Check",
     bg: "bg-[#2B3CF0]",
     text: "text-white",
+    flash: "rgba(43, 60, 240, 0.42)",
   },
   {
     href: "/teach",
@@ -44,6 +65,7 @@ const DOCK_ITEMS = [
     label: "Milo",
     bg: "bg-[#B98EFF]",
     text: "text-[#181A2A]",
+    flash: "rgba(185, 142, 255, 0.42)",
   },
   {
     href: "/builder",
@@ -51,6 +73,7 @@ const DOCK_ITEMS = [
     label: "Builder",
     bg: "bg-[#FFC119]",
     text: "text-[#181A2A]",
+    flash: "rgba(255, 193, 25, 0.45)",
   },
 ];
 
@@ -67,14 +90,28 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [navigating, setNavigating] = useState(false);
+  const [pressedHref, setPressedHref] = useState<string | null>(null);
+  const [frameFlashKey, setFrameFlashKey] = useState(0);
+  const [flashColor, setFlashColor] = useState(FRAME_STYLES[accent].flash);
 
   useEffect(() => {
     setNavigating(false);
-  }, [pathname]);
+    setPressedHref(null);
+    setFrameFlashKey((k) => k + 1);
+    setFlashColor(FRAME_STYLES[accent].flash);
+  }, [pathname, accent]);
+
+  const handleDockClick = (href: string, flash: string) => {
+    setPressedHref(href);
+    setFlashColor(flash);
+    setFrameFlashKey((k) => k + 1);
+    if (pathname !== href) {
+      setNavigating(true);
+    }
+  };
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      {/* Slim top sweep bar on tab transitions (no center modal) */}
       {navigating && (
         <div
           aria-hidden="true"
@@ -120,8 +157,10 @@ export function AppShell({
 
       <div className="mx-auto w-full max-w-[1520px] px-3 pb-24 sm:px-6 sm:pb-24 lg:px-8">
         <main
-          className={`min-h-[calc(100dvh-152px)] overflow-x-clip rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 transition-colors duration-300 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
-            FRAME_STYLES[accent]
+          key={`${pathname}-${frameFlashKey}`}
+          style={{ "--frame-flash": flashColor } as React.CSSProperties}
+          className={`animate-feynmap-page-enter animate-feynmap-frame-flash min-h-[calc(100dvh-152px)] overflow-x-clip rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 transition-colors duration-300 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
+            FRAME_STYLES[accent].border
           } ${graphPaper ? "bg-graph-paper" : ""}`}
         >
           {children}
@@ -135,23 +174,24 @@ export function AppShell({
         <div className="mx-auto grid w-full max-w-3xl grid-cols-5 gap-1.5 sm:gap-2.5 lg:max-w-4xl">
           {DOCK_ITEMS.map((item) => {
             const active = pathname === item.href;
+            const isPressed = pressedHref === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => {
-                  if (pathname !== item.href) setNavigating(true);
-                }}
-                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-all duration-200 active:scale-95 sm:flex-row sm:gap-2 sm:py-2.5 ${
+                onClick={() => handleDockClick(item.href, item.flash)}
+                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-all duration-200 active:scale-90 sm:flex-row sm:gap-2 sm:py-2.5 ${
                   item.bg
                 } ${item.text} ${
-                  active
-                    ? "-translate-y-1 shadow-md ring-2 ring-black/20 dark:ring-white/30"
-                    : "opacity-92 hover:-translate-y-0.5 hover:opacity-100"
+                  isPressed
+                    ? "translate-y-0.5 scale-95 shadow-inner"
+                    : active
+                    ? "-translate-y-1.5 shadow-lg ring-2 ring-black/20 dark:ring-white/30"
+                    : "opacity-92 hover:-translate-y-1 hover:opacity-100"
                 }`}
               >
                 {active && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  <span className="animate-feynmap-pill-dot h-1.5 w-1.5 rounded-full bg-current" />
                 )}
                 <span className="font-display text-sm leading-none font-extrabold sm:text-base">
                   {item.top}
