@@ -1,6 +1,6 @@
 export type NodeStatus = "root" | "shaky" | "fixed" | "mastered";
 
-export type SandboxType = "projectile" | "recursion" | null;
+export type SandboxType = "chain-rule" | "projectile" | "recursion" | "bayes" | null;
 
 export interface PrereqNode {
   id: string;

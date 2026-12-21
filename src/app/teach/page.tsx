@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { VideoResources } from "@/components/VideoResources";
-import { FaultLineSandbox } from "@/components/FaultLineSandbox";
 import {
   getDefaultSession,
   loadSession,
@@ -146,7 +145,19 @@ function TeachStudioInner() {
         </div>
       </section>
 
-      <FaultLineSandbox type={node.sandboxType} />
+      {node.sandboxType && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+          <span className="text-[var(--ink-muted)]">
+            Want to test this visually before explaining?
+          </span>
+          <Link
+            href={`/labs?lab=${encodeURIComponent(node.sandboxType)}`}
+            className="font-mono text-[11px] font-semibold text-[var(--cta-pop)] hover:underline"
+          >
+            Open Visual Lab →
+          </Link>
+        </div>
+      )}
 
       {turns.length > 0 && (
         <section className="mb-6 space-y-4">
@@ -303,7 +314,7 @@ function TeachStudioInner() {
 
 export default function TeachPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       <Navbar />
       <Suspense
         fallback={

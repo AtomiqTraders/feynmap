@@ -46,7 +46,7 @@ export const DEMO_CASES: DemoCase[] = [
             "If u = 5x changes 5 times faster than x, and y = u² changes at rate 2u per unit of u, how fast does y change per unit of x?",
           expectedPrinciple:
             "When x nudges, the inner quantity u changes first (du/dx), and that scaled change drives the outer output (dy/du · du/dx).",
-          sandboxType: null,
+          sandboxType: "chain-rule",
         },
         {
           id: "chain-rule",
@@ -60,7 +60,7 @@ export const DEMO_CASES: DemoCase[] = [
           transferProblem: "Differentiate h(x) = (4x - 1)³ with respect to x.",
           expectedPrinciple:
             "Differentiate the outer layer keeping the inside intact, then multiply by the derivative of the inside: 3(4x - 1)² · 4.",
-          sandboxType: null,
+          sandboxType: "chain-rule",
         },
         {
           id: "trig-composite",
@@ -72,7 +72,7 @@ export const DEMO_CASES: DemoCase[] = [
           miloBelief: "Derivative of sin(3x² + 1) should just be cos(3x² + 1).",
           transferProblem: "Differentiate p(x) = cos(2x³) with respect to x.",
           expectedPrinciple: "Outer derivative -sin(2x³) multiplied by inner derivative 6x².",
-          sandboxType: null,
+          sandboxType: "chain-rule",
         },
       ],
       edges: [
@@ -264,7 +264,7 @@ export const DEMO_CASES: DemoCase[] = [
           miloBelief: "1% of 1,000 people is 10 people, and 99% is 990 people.",
           transferProblem: "Out of 1,000 people with a 1% disease rate, how many are healthy?",
           expectedPrinciple: "990 people are healthy and 10 people are sick.",
-          sandboxType: null,
+          sandboxType: "bayes",
         },
         {
           id: "conditional-direction",
@@ -280,7 +280,7 @@ export const DEMO_CASES: DemoCase[] = [
             "Out of 1,000 people (10 sick, 990 healthy), 9 sick people test positive and 99 healthy people get false positives. What fraction of positive tests are actually sick?",
           expectedPrinciple:
             "Only 9 out of (9 + 99) = 108 positive tests (~8.3%) are actually sick because the healthy pool is much larger.",
-          sandboxType: null,
+          sandboxType: "bayes",
         },
         {
           id: "bayes-update",
@@ -294,7 +294,7 @@ export const DEMO_CASES: DemoCase[] = [
             "If a disease is 10× rarer (0.1% instead of 1%), does a positive test become more or less likely to be a false alarm?",
           expectedPrinciple:
             "Much more likely to be a false alarm, because healthy false positives overwhelm the tiny sick group.",
-          sandboxType: null,
+          sandboxType: "bayes",
         },
       ],
       edges: [

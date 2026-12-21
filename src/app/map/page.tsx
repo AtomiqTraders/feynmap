@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
+import { ArrowRight, CheckCircle2, RotateCcw, Sliders } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { VideoResources } from "@/components/VideoResources";
 import { PrerequisiteCanvas } from "@/components/PrerequisiteCanvas";
@@ -36,14 +36,14 @@ export default function MapPage() {
   const rootRepaired = repairedIds.includes(diagnosis.rootCauseNodeId);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       <Navbar />
 
       <main className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-              Step 2 of 3 · {diagnosis.subject} · {diagnosis.misconceptionCategory}
+              Step 2 of 4 · {diagnosis.subject} · {diagnosis.misconceptionCategory}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {diagnosis.misconceptionTitle}
@@ -78,7 +78,7 @@ export default function MapPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <PrerequisiteCanvas
               diagnosis={diagnosis}
               repairedIds={repairedIds}
@@ -90,7 +90,7 @@ export default function MapPage() {
             </p>
           </div>
 
-          <aside className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-5">
+          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
@@ -150,14 +150,22 @@ export default function MapPage() {
                 </p>
               )}
 
+              {selectedNode.sandboxType && (
+                <Link
+                  href={`/labs?lab=${encodeURIComponent(selectedNode.sandboxType)}`}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)] transition hover:bg-[var(--bg-subtle)]"
+                >
+                  <Sliders className="h-3.5 w-3.5" />
+                  Open Interactive Visual Lab First
+                </Link>
+              )}
+
               <Link
                 href={`/teach?node=${encodeURIComponent(selectedNode.id)}`}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-pop)] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--cta-pop-hover)]"
               >
                 {selectedStatus === "fixed"
                   ? "Review With Milo Again"
-                  : selectedNode.sandboxType
-                  ? "Open Visual Lab & Teach Milo"
                   : "Teach Milo This Concept"}
                 <ArrowRight className="h-4 w-4" />
               </Link>

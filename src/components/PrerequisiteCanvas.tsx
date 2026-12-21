@@ -184,9 +184,10 @@ export function PrerequisiteCanvas({
         fitView
         fitViewOptions={{ padding: 0.28 }}
         proOptions={{ hideAttribution: true }}
+        style={{ backgroundColor: "var(--bg-canvas)" }}
         onNodeClick={(_, node) => onSelectNode(node.id)}
       >
-        <Background gap={22} size={1.2} color="var(--dot-grid)" />
+        <Background gap={22} size={1.3} bgColor="var(--bg-canvas)" color="var(--dot-grid)" />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

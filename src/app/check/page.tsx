@@ -56,7 +56,7 @@ export default function CheckPage() {
       <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
         <div className="mb-8">
           <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-            Step 1 of 3 · No Grades, Just Clarity
+            Step 1 of 4 · No Grades, Just Clarity
           </p>
           <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight">
             What are you trying to wrap your head around?

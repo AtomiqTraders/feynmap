@@ -6,9 +6,10 @@ import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 const STEPS = [
-  { href: "/check", label: "1. Check" },
-  { href: "/map", label: "2. Map" },
-  { href: "/teach", label: "3. Teach Milo" },
+  { href: "/check", label: "1. Check", short: "1. Check" },
+  { href: "/map", label: "2. Map", short: "2. Map" },
+  { href: "/labs", label: "3. Labs", short: "3. Labs" },
+  { href: "/teach", label: "4. Teach Milo", short: "4. Milo" },
 ];
 
 export function Navbar() {
@@ -52,20 +53,20 @@ export function Navbar() {
       </div>
 
       {pathname !== "/" && (
-        <div className="flex items-center justify-center gap-1 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 sm:hidden">
+        <div className="flex items-center justify-center gap-1 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1.5 sm:hidden">
           {STEPS.map((step) => {
             const active = pathname === step.href;
             return (
               <Link
                 key={step.href}
                 href={step.href}
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium transition ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium transition ${
                   active
                     ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
                     : "text-[var(--ink-muted)]"
                 }`}
               >
-                {step.label}
+                {step.short}
               </Link>
             );
           })}
