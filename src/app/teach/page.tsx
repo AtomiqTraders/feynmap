@@ -104,8 +104,8 @@ function TeachStudioInner() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/map"
           className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -114,215 +114,231 @@ function TeachStudioInner() {
           Back to Map
         </Link>
         <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
-          1-on-1 · Milo
+          1-on-1 Focus · Milo
         </span>
       </div>
 
-      <div>
-        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
-          Feynman Teach-Back
-        </p>
-        <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight">
-          <span
-            className="marker-highlight"
-            style={{ "--marker-color": "#B98EFF" } as React.CSSProperties}
-          >
-            {node.label}
-          </span>
-        </h1>
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">{node.summary}</p>
-      </div>
-
-      <section className="space-y-3 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-            <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
-              Milo&apos;s current belief
+      {/* 2-Column Layout on Tablet/Laptop/TV: Sticky Context Left, Live Teach-Back Right */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+              Feynman Teach-Back
             </p>
-            <p className="mt-1 text-sm italic">&ldquo;{node.miloBelief}&rdquo;</p>
-          </div>
-
-          <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-            <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
-              Milo&apos;s fresh test check
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
-              {node.transferProblem}
-            </p>
-          </div>
-        </div>
-
-        <VideoResources
-          node={node}
-          subject={session.diagnosis.subject}
-          collapsible
-        />
-      </section>
-
-      {labHref && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#FF7A1A]/50 bg-[var(--cta-pop-soft)] px-4 py-3 text-xs">
-          <span className="font-medium">
-            Want to test this visually before explaining?
-          </span>
-          <Link
-            href={labHref}
-            className="font-display text-xs font-extrabold text-[#FF7A1A] hover:underline"
-          >
-            {matchedPhet ? "Open PhET Lab →" : "Open Break-It Lab →"}
-          </Link>
-        </div>
-      )}
-
-      {turns.length > 0 && (
-        <section className="space-y-4">
-          {turns.map((turn, idx) =>
-            turn.role === "student" ? (
-              <div key={idx} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm leading-relaxed">
-                  <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
-                    Your Explanation
-                  </p>
-                  {turn.text}
-                </div>
-              </div>
-            ) : (
-              <div
-                key={idx}
-                className="rounded-2xl border-[3px] border-[#B98EFF]/60 bg-[var(--bg-surface)] p-4 sm:p-5"
+            <h1 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <span
+                className="marker-highlight"
+                style={{ "--marker-color": "#B98EFF" } as React.CSSProperties}
               >
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-extrabold">Milo</span>
-                  {turn.response && (
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-                        turn.response.transferPassed
-                          ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
-                          : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
-                      }`}
-                    >
-                      {turn.response.transferPassed
-                        ? "Clicked for Milo!"
-                        : "Still fuzzy for Milo"}
-                    </span>
-                  )}
-                </div>
+                {node.label}
+              </span>
+            </h1>
+            <p className="mt-2 text-sm text-[var(--ink-muted)]">{node.summary}</p>
+          </div>
 
-                <p className="text-sm leading-relaxed">{turn.text}</p>
+          <section className="space-y-3 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+              <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                Milo&apos;s current belief
+              </p>
+              <p className="mt-1 text-sm italic">&ldquo;{node.miloBelief}&rdquo;</p>
+            </div>
 
-                {turn.response?.transferAttempt && (
-                  <div className="mt-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
-                      Milo tries the fresh check using your rule
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed">
-                      {turn.response.transferAttempt}
-                    </p>
-                    {turn.response.failureTrace && (
-                      <p className="mt-2 text-xs font-semibold text-[var(--node-root)]">
-                        Where it got fuzzy: {turn.response.failureTrace}
+            <div className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+              <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                Milo&apos;s fresh test check
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+                {node.transferProblem}
+              </p>
+            </div>
+
+            <VideoResources
+              node={node}
+              subject={session.diagnosis.subject}
+              collapsible
+            />
+          </section>
+
+          {labHref && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#FF7A1A]/50 bg-[var(--cta-pop-soft)] px-4 py-3 text-xs">
+              <span className="font-medium">Need to see it visually first?</span>
+              <Link
+                href={labHref}
+                className="font-display text-xs font-extrabold text-[#FF7A1A] hover:underline"
+              >
+                {matchedPhet ? "Open PhET Lab →" : "Open Break-It Lab →"}
+              </Link>
+            </div>
+          )}
+        </aside>
+
+        <section className="space-y-4 lg:col-span-7">
+          {turns.length === 0 && (
+            <div className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 p-5 text-sm text-[var(--ink-muted)]">
+              <strong className="font-display text-[var(--ink-primary)]">
+                Milo is listening!
+              </strong>{" "}
+              Explain <strong>{node.label}</strong> below in your own everyday
+              words. Milo will try the fresh test check using{" "}
+              <em>only</em> what you teach.
+            </div>
+          )}
+
+          {turns.length > 0 && (
+            <div className="space-y-4">
+              {turns.map((turn, idx) =>
+                turn.role === "student" ? (
+                  <div key={idx} className="flex justify-end">
+                    <div className="max-w-[88%] rounded-2xl rounded-br-sm border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm leading-relaxed">
+                      <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                        Your Explanation
                       </p>
-                    )}
+                      {turn.text}
+                    </div>
                   </div>
-                )}
+                ) : (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border-[3px] border-[#B98EFF]/60 bg-[var(--bg-surface)] p-4 sm:p-5"
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-extrabold">
+                        Milo
+                      </span>
+                      {turn.response && (
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                            turn.response.transferPassed
+                              ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
+                              : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
+                          }`}
+                        >
+                          {turn.response.transferPassed
+                            ? "Clicked for Milo!"
+                            : "Still fuzzy for Milo"}
+                        </span>
+                      )}
+                    </div>
 
-                {turn.response && (
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {turn.response.diff.understood.length > 0 && (
-                      <div className="rounded-xl bg-[var(--node-fixed-soft)] p-3 text-xs">
-                        <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-fixed)]">
-                          Clicking
+                    <p className="text-sm leading-relaxed">{turn.text}</p>
+
+                    {turn.response?.transferAttempt && (
+                      <div className="mt-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                        <p className="font-mono text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                          Milo tries the fresh check using your rule
                         </p>
-                        <ul className="space-y-1">
-                          {turn.response.diff.understood.map((u, i) => (
-                            <li key={i}>• {u}</li>
-                          ))}
-                        </ul>
+                        <p className="mt-1 text-xs leading-relaxed">
+                          {turn.response.transferAttempt}
+                        </p>
+                        {turn.response.failureTrace && (
+                          <p className="mt-2 text-xs font-semibold text-[var(--node-root)]">
+                            Where it got fuzzy: {turn.response.failureTrace}
+                          </p>
+                        )}
                       </div>
                     )}
 
-                    {turn.response.diff.missing.length > 0 && (
-                      <div className="rounded-xl bg-[var(--node-shaky-soft)] p-3 text-xs">
-                        <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-shaky)]">
-                          Still Fuzzy
-                        </p>
-                        <ul className="space-y-1">
-                          {turn.response.diff.missing.map((m, i) => (
-                            <li key={i}>• {m}</li>
-                          ))}
-                        </ul>
+                    {turn.response && (
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {turn.response.diff.understood.length > 0 && (
+                          <div className="rounded-xl bg-[var(--node-fixed-soft)] p-3 text-xs">
+                            <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-fixed)]">
+                              Clicking
+                            </p>
+                            <ul className="space-y-1">
+                              {turn.response.diff.understood.map((u, i) => (
+                                <li key={i}>• {u}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {turn.response.diff.missing.length > 0 && (
+                          <div className="rounded-xl bg-[var(--node-shaky-soft)] p-3 text-xs">
+                            <p className="mb-1 font-mono text-[10px] font-bold uppercase text-[var(--node-shaky)]">
+                              Still Fuzzy
+                            </p>
+                            <ul className="space-y-1">
+                              {turn.response.diff.missing.map((m, i) => (
+                                <li key={i}>• {m}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
-            )
-          )}
-        </section>
-      )}
-
-      {latestResult?.transferPassed ? (
-        <section className="rounded-2xl border-[3px] border-[#2ECC71] bg-[var(--node-fixed-soft)] p-5 text-center">
-          <CheckCircle2 className="mx-auto mb-2 h-7 w-7 text-[var(--node-fixed)]" />
-          <h2 className="font-display text-xl font-extrabold">
-            Stepping stone repaired!
-          </h2>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            Milo solved the fresh check cleanly using your explanation.
-          </p>
-          <div className="mt-4 flex justify-center">
-            <Link
-              href="/map"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
-            >
-              See Updated Map
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <form
-          onSubmit={handleTeach}
-          className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
-        >
-          <label className="mb-2 flex items-center gap-1.5 font-display text-xs font-extrabold">
-            <Sparkles className="h-3.5 w-3.5 text-[#B98EFF]" />
-            Explain this to Milo in your own everyday words
-          </label>
-          <textarea
-            rows={3}
-            value={explanation}
-            onChange={(e) => setExplanation(e.target.value)}
-            placeholder="No textbook jargon needed—pretend you're explaining it to a friend..."
-            className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none focus:border-[#B98EFF]"
-          />
-
-          {error && (
-            <p className="mt-2.5 text-xs font-semibold text-[var(--node-root)]">
-              {error}
-            </p>
-          )}
-
-          <div className="mt-3 flex justify-end">
-            <button
-              type="submit"
-              disabled={loading || !explanation.trim()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-2.5 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105 disabled:opacity-55"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Milo is trying it...
-                </>
-              ) : (
-                <>
-                  Teach Milo
-                  <Send className="h-3.5 w-3.5" />
-                </>
+                )
               )}
-            </button>
-          </div>
-        </form>
-      )}
+            </div>
+          )}
+
+          {latestResult?.transferPassed ? (
+            <section className="rounded-2xl border-[3px] border-[#2ECC71] bg-[var(--node-fixed-soft)] p-5 text-center">
+              <CheckCircle2 className="mx-auto mb-2 h-7 w-7 text-[var(--node-fixed)]" />
+              <h2 className="font-display text-xl font-extrabold">
+                Stepping stone repaired!
+              </h2>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                Milo solved the fresh check cleanly using your explanation.
+              </p>
+              <div className="mt-4 flex justify-center">
+                <Link
+                  href="/map"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
+                >
+                  See Updated Map
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <form
+              onSubmit={handleTeach}
+              className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+            >
+              <label className="mb-2 flex items-center gap-1.5 font-display text-xs font-extrabold">
+                <Sparkles className="h-3.5 w-3.5 text-[#B98EFF]" />
+                Explain this to Milo in your own everyday words
+              </label>
+              <textarea
+                rows={4}
+                value={explanation}
+                onChange={(e) => setExplanation(e.target.value)}
+                placeholder="No textbook jargon needed—pretend you're explaining it to a friend..."
+                className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed outline-none focus:border-[#B98EFF]"
+              />
+
+              {error && (
+                <p className="mt-2.5 text-xs font-semibold text-[var(--node-root)]">
+                  {error}
+                </p>
+              )}
+
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={loading || !explanation.trim()}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-2.5 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105 disabled:opacity-55"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Milo is trying it...
+                    </>
+                  ) : (
+                    <>
+                      Teach Milo
+                      <Send className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

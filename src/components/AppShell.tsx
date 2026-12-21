@@ -68,13 +68,17 @@ export function AppShell({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
-      {/* Top Minimal Wordmark Header */}
-      <header className="mx-auto flex max-w-4xl items-center justify-between px-4 pt-4 pb-3">
-        <Link href="/" className="group leading-none">
-          <div className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-            feyn<span className="relative inline-block">map<span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#FF7A1A] align-super" /></span>
-          </div>
-          <span className="mt-0.5 block text-xs font-semibold text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
+      {/* Fluid Header: Phone -> Tablet -> Laptop -> TV */}
+      <header className="mx-auto flex w-full max-w-[1520px] items-center justify-between px-4 pt-3 pb-2.5 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex items-baseline gap-2.5 leading-none">
+          <span className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            feyn
+            <span className="relative inline-block">
+              map
+              <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#FF7A1A] align-super" />
+            </span>
+          </span>
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
             {subtitle}
           </span>
         </Link>
@@ -82,10 +86,10 @@ export function AppShell({
         <ThemeToggle />
       </header>
 
-      {/* Bold Signature Framed Page Canvas */}
-      <div className="mx-auto max-w-4xl px-3 pb-28 sm:px-4">
+      {/* Fluid Framed Canvas */}
+      <div className="mx-auto w-full max-w-[1520px] px-3 pb-24 sm:px-6 sm:pb-24 lg:px-8">
         <main
-          className={`min-h-[calc(100vh-175px)] rounded-[28px] border-[3.5px] bg-[var(--bg-canvas)] p-4 sm:p-7 ${
+          className={`min-h-[calc(100dvh-152px)] rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
             FRAME_STYLES[accent]
           } ${graphPaper ? "bg-graph-paper" : ""}`}
         >
@@ -93,31 +97,33 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Fixed 5-Color Tactile Bottom Dock */}
+      {/* Fixed 5-Color Bottom Dock (Full-width mobile, sleek centered bar on large monitors) */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2 pt-1.5 pb-2 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2 pt-1.5 pb-2 backdrop-blur sm:px-6"
       >
-        <div className="mx-auto grid max-w-4xl grid-cols-5 gap-1.5 sm:gap-2.5">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-5 gap-1.5 sm:gap-2.5 lg:max-w-4xl">
           {DOCK_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-2 transition-transform active:scale-95 ${
+                className={`relative flex flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-transform active:scale-95 sm:flex-row sm:gap-2 sm:py-2.5 ${
                   item.bg
                 } ${item.text} ${
-                  active ? "-translate-y-1 shadow-md ring-2 ring-black/15 dark:ring-white/25" : "opacity-92 hover:opacity-100"
+                  active
+                    ? "-translate-y-1 shadow-md ring-2 ring-black/20 dark:ring-white/30"
+                    : "opacity-92 hover:opacity-100"
                 }`}
               >
                 {active && (
-                  <span className="mb-0.5 h-1.5 w-1.5 rounded-full bg-current" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                 )}
-                <span className="font-display text-base leading-none font-extrabold sm:text-lg">
+                <span className="font-display text-sm leading-none font-extrabold sm:text-base">
                   {item.top}
                 </span>
-                <span className="mt-1 text-[11px] leading-none font-semibold tracking-tight sm:text-xs">
+                <span className="mt-0.5 text-[10px] leading-none font-bold tracking-tight sm:mt-0 sm:text-xs">
                   {item.label}
                 </span>
               </Link>

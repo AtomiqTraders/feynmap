@@ -274,7 +274,7 @@ function LabsInner() {
             <p className="mb-3 text-xs text-[var(--ink-muted)]">
               {activePhet.summary}
             </p>
-            <div className="relative h-[420px] w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-black sm:h-[500px]">
+            <div className="relative h-[380px] w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-black sm:h-[480px] lg:h-[560px] xl:h-[620px]">
               <iframe
                 key={activePhet.slug}
                 src={getPhetEmbedUrl(activePhet.slug)}
@@ -345,7 +345,7 @@ function LabsInner() {
       </div>
 
       {/* Folder-Tab Lab Grid */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 2xl:grid-cols-4">
         {filteredPhet.map((sim) => {
           const active = mode.kind === "phet" && mode.slug === sim.slug;
           const style = getFolderStyle(sim.subject);

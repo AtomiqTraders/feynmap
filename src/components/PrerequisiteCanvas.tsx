@@ -173,7 +173,7 @@ export function PrerequisiteCanvas({
   }, [diagnosis, repairedIds, selectedNodeId]);
 
   return (
-    <div className="h-[430px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] sm:h-[470px]">
+    <div className="h-[380px] w-full overflow-hidden rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-canvas)] sm:h-[460px] lg:h-[560px] xl:h-[600px]">
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
