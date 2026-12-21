@@ -7,7 +7,10 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Cpu,
+  Lightbulb,
   Loader2,
+  RotateCcw,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -27,6 +30,18 @@ interface ChatTurn {
   response?: TeachResponse;
 }
 
+function buildGentleHint(expectedPrinciple: string): string {
+  const cleaned = expectedPrinciple.trim();
+  if (!cleaned) {
+    return "Start with the one rule that stays true even when the numbers change, then show how it applies to Milo's test case.";
+  }
+  const words = cleaned.split(/\s+/);
+  const firstClause = cleaned.split(/[.!?]/)[0] || cleaned;
+  return `Focus on this angle without copying textbook jargon: try framing "${
+    words.length > 14 ? `${firstClause.slice(0, 95).trim()}...` : firstClause
+  }" using a quick everyday analogy.`;
+}
+
 function TeachStudioInner() {
   const searchParams = useSearchParams();
   const requestedNodeId = searchParams.get("node");
@@ -35,6 +50,7 @@ function TeachStudioInner() {
   const [explanation, setExplanation] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [latestResult, setLatestResult] = useState<TeachResponse | null>(null);
+  const [showHint, setShowHint] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,6 +59,7 @@ function TeachStudioInner() {
     setTurns([]);
     setLatestResult(null);
     setExplanation("");
+    setShowHint(false);
     setError("");
   }, [requestedNodeId]);
 
@@ -60,6 +77,18 @@ function TeachStudioInner() {
     : node.sandboxType
     ? `/labs?lab=${encodeURIComponent(node.sandboxType)}`
     : null;
+
+  const attempts = turns.filter((t) => t.role === "student").length;
+  const masteryScore = latestResult?.masteryScore ?? (session.repairedIds.includes(node.id) ? 95 : 0);
+  const activeEngine = latestResult?.modelUsed || "groq -> gemini failover ready";
+
+  const resetThread = () => {
+    setTurns([]);
+    setLatestResult(null);
+    setExplanation("");
+    setShowHint(false);
+    setError("");
+  };
 
   const handleTeach = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,9 +142,42 @@ function TeachStudioInner() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Map
         </Link>
-        <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
-          1-on-1 Focus · Milo
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[10px] font-bold text-[var(--ink-muted)]">
+            <Cpu className="h-3 w-3 text-[#B98EFF]" />
+            {activeEngine}
+          </span>
+          <span className="rounded-full bg-[#B98EFF]/25 px-3 py-1 font-mono text-[11px] font-bold">
+            Attempt {attempts} · Mastery {masteryScore}%
+          </span>
+          {turns.length > 0 && (
+            <button
+              type="button"
+              onClick={resetThread}
+              className="inline-flex items-center gap-1 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mastery Progress Strip */}
+      <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] font-bold">
+          <span className="text-[var(--ink-muted)]">
+            Milo Transfer Mastery · {node.label}
+          </span>
+          <span>{masteryScore}%</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div
+            className="h-full rounded-full bg-[#2ECC71] transition-all duration-300"
+            style={{ width: `${Math.max(4, masteryScore)}%` }}
+          />
+        </div>
       </div>
 
       {/* 2-Column Layout on Tablet/Laptop/TV: Sticky Context Left, Live Teach-Back Right */}
@@ -202,23 +264,30 @@ function TeachStudioInner() {
                     key={idx}
                     className="rounded-2xl border-[3px] border-[#B98EFF]/60 bg-[var(--bg-surface)] p-4 sm:p-5"
                   >
-                    <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <span className="font-display text-sm font-extrabold">
                         Milo
                       </span>
-                      {turn.response && (
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-                            turn.response.transferPassed
-                              ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
-                              : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
-                          }`}
-                        >
-                          {turn.response.transferPassed
-                            ? "Clicked for Milo!"
-                            : "Still fuzzy for Milo"}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {turn.response?.modelUsed && (
+                          <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                            {turn.response.modelUsed}
+                          </span>
+                        )}
+                        {turn.response && (
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                              turn.response.transferPassed
+                                ? "bg-[var(--node-fixed-soft)] text-[var(--node-fixed)]"
+                                : "bg-[var(--node-shaky-soft)] text-[var(--node-shaky)]"
+                            }`}
+                          >
+                            {turn.response.transferPassed
+                              ? "Clicked for Milo!"
+                              : "Still fuzzy for Milo"}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <p className="text-sm leading-relaxed">{turn.text}</p>
@@ -283,7 +352,14 @@ function TeachStudioInner() {
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Milo solved the fresh check cleanly using your explanation.
               </p>
-              <div className="mt-4 flex justify-center">
+              <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={resetThread}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 font-display text-xs font-bold"
+                >
+                  Practice Again
+                </button>
                 <Link
                   href="/map"
                   className="inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-3 font-display text-sm font-extrabold text-[#181A2A] transition hover:brightness-105"
@@ -298,10 +374,27 @@ function TeachStudioInner() {
               onSubmit={handleTeach}
               className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
             >
-              <label className="mb-2 flex items-center gap-1.5 font-display text-xs font-extrabold">
-                <Sparkles className="h-3.5 w-3.5 text-[#B98EFF]" />
-                Explain this to Milo in your own everyday words
-              </label>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="flex items-center gap-1.5 font-display text-xs font-extrabold">
+                  <Sparkles className="h-3.5 w-3.5 text-[#B98EFF]" />
+                  Explain this to Milo in your own everyday words
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--ink-muted)] transition hover:border-[#FFC119] hover:text-[var(--ink-primary)]"
+                >
+                  <Lightbulb className="h-3 w-3 text-[#FFC119]" />
+                  {showHint ? "Hide hint" : "Need a nudge?"}
+                </button>
+              </div>
+
+              {showHint && (
+                <div className="mb-3 rounded-xl border-2 border-[#FFC119]/70 bg-[var(--node-shaky-soft)] px-3.5 py-2.5 text-xs leading-relaxed">
+                  {buildGentleHint(node.expectedPrinciple)}
+                </div>
+              )}
+
               <textarea
                 rows={4}
                 value={explanation}
