@@ -12,6 +12,8 @@ import {
   MessageCircleHeart,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { SplashLoader } from "@/components/SplashLoader";
+import { HeroWordmark } from "@/components/HeroWordmark";
 import { DEMO_CASES } from "@/lib/demos";
 import { loadSession, saveSession, StudySession } from "@/lib/session";
 
@@ -76,9 +78,14 @@ const PIPELINE_STEPS = [
 export default function HomePage() {
   const router = useRouter();
   const [savedSession, setSavedSession] = useState<StudySession | null>(null);
+  const [showSplash, setShowSplash] = useState(false);
 
   useEffect(() => {
     try {
+      if (!window.sessionStorage.getItem("feynmap-splashed")) {
+        window.sessionStorage.setItem("feynmap-splashed", "1");
+        setShowSplash(true);
+      }
       const raw = window.localStorage.getItem("feynmap-active-session-v1");
       if (raw) setSavedSession(loadSession());
     } catch {
@@ -99,7 +106,9 @@ export default function HomePage() {
   };
 
   return (
-    <AppShell subtitle="Home" accent="ink" graphPaper>
+    <>
+      {showSplash && <SplashLoader onDone={() => setShowSplash(false)} />}
+      <AppShell subtitle="Home" accent="ink" graphPaper>
       {/* Responsive Wordmark Banner */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b-[2.5px] border-[var(--ink-primary)] pb-2.5">
         <div className="flex items-center gap-3 font-display text-4xl leading-none font-extrabold tracking-tighter sm:text-5xl lg:text-6xl">
@@ -302,6 +311,7 @@ export default function HomePage() {
           15-Case Judge Benchmark →
         </Link>
       </footer>
-    </AppShell>
+      </AppShell>
+    </>
   );
 }
