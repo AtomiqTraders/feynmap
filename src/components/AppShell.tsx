@@ -70,25 +70,25 @@ export function AppShell({
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       {/* Fluid Header: Phone -> Tablet -> Laptop -> TV */}
-      <header className="mx-auto flex w-full max-w-[1520px] items-center justify-between px-4 pt-3 pb-2.5 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-baseline gap-2.5 leading-none">
-          <span className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <header className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 pt-3 pb-2.5 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex shrink-0 items-center gap-2 whitespace-nowrap leading-none">
+          <span className="font-display text-xl font-extrabold tracking-tight sm:text-3xl">
             feyn
             <span className="relative inline-block">
               map
               <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#FF7A1A] align-super" />
             </span>
           </span>
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)] sm:px-2.5 sm:text-[11px]">
             {subtitle}
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {pathname !== "/" && (
             <Link
               href="/"
-              className="rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+              className="hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-bold transition hover:border-[var(--ink-primary)] sm:inline-flex"
             >
               Home
             </Link>

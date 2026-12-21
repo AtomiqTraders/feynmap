@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ExternalLink, Search } from "lucide-react";
+import { ArrowRight, Maximize2, Minimize2, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import {
   FaultLineSandbox,
@@ -61,6 +61,8 @@ function LabsInner() {
   const [filterSubject, setFilterSubject] = useState<FilterKey>("All");
   const [search, setSearch] = useState("");
   const [matchedReason, setMatchedReason] = useState<string | null>(null);
+  const [theaterOpen, setTheaterOpen] = useState(false);
+  const theaterRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (paramPhet && getPhetBySlug(paramPhet)) {
@@ -256,15 +258,19 @@ function LabsInner() {
             )}
 
             {mode.kind === "phet" && activePhet && (
-              <a
-                href={getPhetEmbedUrl(activePhet.slug)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-display text-xs font-bold transition hover:border-[var(--ink-primary)]"
+              <button
+                type="button"
+                onClick={() => {
+                  setTheaterOpen(true);
+                  requestAnimationFrame(() => {
+                    theaterRef.current?.requestFullscreen?.().catch(() => {});
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-display text-xs font-bold transition hover:border-[#FF7A1A]"
               >
                 Fullscreen
-                <ExternalLink className="h-3 w-3" />
-              </a>
+                <Maximize2 className="h-3 w-3" />
+              </button>
             )}
           </div>
         </div>
@@ -428,6 +434,54 @@ function LabsInner() {
           );
         })}
       </div>
+
+      {theaterOpen && mode.kind === "phet" && activePhet && (
+        <div
+          ref={theaterRef}
+          className="fixed inset-0 z-50 flex flex-col bg-[#191D2E] p-3 text-[#F5F4F0] sm:p-5"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#FF7A1A] bg-[#22273D] px-4 py-2.5">
+            <div className="min-w-0">
+              <span className="font-mono text-[10px] font-bold uppercase text-[#FF7A1A]">
+                feynmap · In-App Lab Theater
+              </span>
+              <p className="truncate font-display text-sm font-extrabold sm:text-base">
+                {activePhet.title}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openLinkedTeach}
+                className="rounded-full bg-[#FF7A1A] px-3.5 py-1.5 font-display text-xs font-extrabold text-[#181A2A]"
+              >
+                Teach Milo →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (document.fullscreenElement) {
+                    document.exitFullscreen?.().catch(() => {});
+                  }
+                  setTheaterOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#353D5E] bg-[#191D2E] px-3.5 py-1.5 font-display text-xs font-bold text-[#F5F4F0]"
+              >
+                <Minimize2 className="h-3.5 w-3.5" />
+                Exit
+              </button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border-[3px] border-[#FF7A1A] bg-black">
+            <iframe
+              src={getPhetEmbedUrl(activePhet.slug)}
+              title={`Fullscreen PhET Simulation: ${activePhet.title}`}
+              className="h-full w-full border-0"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
