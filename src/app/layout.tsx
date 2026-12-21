@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -18,10 +18,28 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF6F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#191D2E" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "FeynMap — Debug the Mental Model",
   description:
     "Concepts, math, science, and code made to click. Trace root misconceptions, play with interactive labs, and teach Milo.",
+  applicationName: "FeynMap",
+  appleWebApp: {
+    capable: true,
+    title: "FeynMap",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 const themeInitScript = `

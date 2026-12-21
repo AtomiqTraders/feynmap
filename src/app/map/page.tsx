@@ -91,7 +91,7 @@ export default function MapPage() {
           </span>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <PrerequisiteCanvas
               diagnosis={diagnosis}

@@ -89,7 +89,7 @@ export function AppShell({
       {/* Fluid Framed Canvas */}
       <div className="mx-auto w-full max-w-[1520px] px-3 pb-24 sm:px-6 sm:pb-24 lg:px-8">
         <main
-          className={`min-h-[calc(100dvh-152px)] rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
+          className={`min-h-[calc(100dvh-152px)] overflow-x-clip rounded-[24px] border-[3.5px] bg-[var(--bg-canvas)] p-4 sm:rounded-[28px] sm:p-6 lg:p-8 xl:p-10 ${
             FRAME_STYLES[accent]
           } ${graphPaper ? "bg-graph-paper" : ""}`}
         >

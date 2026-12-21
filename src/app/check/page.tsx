@@ -51,9 +51,9 @@ export default function CheckPage() {
 
   return (
     <AppShell subtitle="Check" accent="blue" graphPaper>
-      <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left: Focused Input Form */}
-        <div className="space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
               No grades · Just clarity
@@ -146,7 +146,7 @@ export default function CheckPage() {
         </div>
 
         {/* Right: Quick-Fill Starters & What Happens Next */}
-        <aside className="space-y-4 lg:col-span-5 lg:pt-2">
+        <aside className="min-w-0 space-y-4 lg:col-span-5 lg:pt-2">
           <div className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
             <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
               <Sparkles className="h-3.5 w-3.5 text-[#2B3CF0]" />

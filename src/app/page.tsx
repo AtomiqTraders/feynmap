@@ -122,8 +122,8 @@ export default function HomePage() {
       </div>
 
       {/* 2-Column Hero on Tablet / Laptop / Desktop / TV — Zero Dead Space */}
-      <section className="grid items-start gap-6 md:grid-cols-12 lg:gap-10">
-        <div className="md:col-span-7">
+      <section className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 lg:gap-10">
+        <div className="min-w-0 md:col-span-7">
           <h1 className="font-display text-3xl leading-[1.06] font-extrabold tracking-tight sm:text-5xl xl:text-6xl">
             Science, math,
             <br />
@@ -140,10 +140,10 @@ export default function HomePage() {
             your browser on any device.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href="/check"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--ink-primary)] px-6 py-3.5 font-display text-sm font-bold text-[var(--bg-canvas)] transition hover:opacity-90 sm:flex-none"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--ink-primary)] px-6 py-3.5 font-display text-sm font-bold text-[var(--bg-canvas)] transition hover:opacity-90 sm:w-auto"
             >
               Check my understanding
               <ArrowRight className="h-4 w-4" />
@@ -151,7 +151,7 @@ export default function HomePage() {
 
             <Link
               href="/labs"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-3.5 font-display text-sm font-bold text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] sm:flex-none"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-3.5 font-display text-sm font-bold text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] sm:w-auto"
             >
               See the 23 labs
             </Link>
@@ -159,7 +159,7 @@ export default function HomePage() {
 
           {savedSession && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs">
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
                 <History className="h-4 w-4 shrink-0 text-[#FF7A1A]" />
                 <span className="truncate">
                   <span className="text-[var(--ink-muted)]">Resume: </span>
@@ -180,7 +180,7 @@ export default function HomePage() {
         </div>
 
         {/* Right Hero Column: Interactive 4-Step Pipeline Board */}
-        <aside className="rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 md:col-span-5">
+        <aside className="min-w-0 rounded-2xl border-[3px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 md:col-span-5">
           <div className="mb-3 flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
               The 4-Step Learning Loop

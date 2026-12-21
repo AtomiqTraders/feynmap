@@ -119,8 +119,8 @@ function TeachStudioInner() {
       </div>
 
       {/* 2-Column Layout on Tablet/Laptop/TV: Sticky Context Left, Live Teach-Back Right */}
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-5">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
               Feynman Teach-Back
@@ -173,7 +173,7 @@ function TeachStudioInner() {
           )}
         </aside>
 
-        <section className="space-y-4 lg:col-span-7">
+        <section className="min-w-0 space-y-4 lg:col-span-7">
           {turns.length === 0 && (
             <div className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 p-5 text-sm text-[var(--ink-muted)]">
               <strong className="font-display text-[var(--ink-primary)]">
