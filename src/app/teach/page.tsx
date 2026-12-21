@@ -413,7 +413,7 @@ function TeachStudioInner() {
               )}
 
               <div className="mt-3 flex items-center justify-between gap-2">
-                <MiloVoiceMic value={explanation} onChange={setExplanation} disabled={loading} onError={setError} />
+                <MiloVoiceMic value={explanation} onChange={setExplanation} contextHint={`${session.diagnosis.subject} - ${node.label}: ${node.summary}`} disabled={loading} onError={setError} />
                 <button
                   type="submit"
                   disabled={loading || !explanation.trim()}
