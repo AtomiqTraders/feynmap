@@ -12,9 +12,9 @@ export interface SocialLink {
 export const BUILDER_PROFILE = {
   name: "Sanskar Tiwari",
   alias: "Grimm",
-  role: "15yo Builder · Hackathons, AI Agents & Trading",
+  role: "Independent Learner & Builder · Hackathons, AI Agents & Trading",
   tagline: "From Python hello world to shipping multi-engine hackathon builds.",
-  bio: "Hi, I am Sanskar—also well known as Grimm on the internet. I am 15 and I love trying out different things; over the last year I've jumped into everything cool, from financial trading to programming AI agents. Now here I am, going from writing hello world in Python to building for hackathons. Hope you like it :3",
+  bio: "Hi, I am Sanskar—also well known as Grimm on the internet. I'm a self-taught, independent learner who loves trying out different things; over the last year I've jumped into everything cool, from financial trading to programming AI agents. Now here I am, going from writing hello world in Python to building for hackathons. Hope you like it :3",
   quickNote:
     "Quick note: Built and iterated fast across mobile, tablet, and Codespace—DMs and feedback are always welcome.",
   repoUrl: "https://github.com/AtomiqTraders/feynmap",
