@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateStructuredJson } from "@/lib/aiRouter";
+import { clip, fail, guard, LIMITS } from "@/lib/apiGuard";
 import { BuildBlueprint, BuildLevel, BuildMilestone, BuildStage } from "@/lib/build";
 
 const STAGES: BuildStage[] = ["Setup", "Core", "Polish", "Ship"];
@@ -43,12 +44,16 @@ const makeId = (p: string, s: string) => {
   return `${p}-${h.toString(36)}-${Date.now().toString(36).slice(-4)}`;
 };
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
+  const blocked = guard(req, "ai", 40);
+  if (blocked) return blocked;
   try {
     const b = (await req.json()) as { project?: string; level?: BuildLevel; stackInput?: string };
-    const project = b.project?.trim() || "";
+    const project = clip(b.project, LIMITS.topic);
     const level: BuildLevel = b.level === "Intermediate" || b.level === "Builder" ? b.level : "Beginner";
-    const stackInput = b.stackInput?.trim() || "";
+    const stackInput = clip(b.stackInput, LIMITS.short);
     if (!project) return NextResponse.json({ error: "Describe what you want to build first." }, { status: 400 });
 
     const prompt = `Project: ${project}\nSkill Level: ${level}\nPreferred Stack/Materials: ${stackInput || "Recommend simplest practical stack"}`;
@@ -92,6 +97,6 @@ export async function POST(req: Request) {
     };
     return NextResponse.json({ blueprint, modelUsed: model });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed." }, { status: 500 });
+    return fail("build", err, "Could not generate that blueprint right now. Please try again.");
   }
 }

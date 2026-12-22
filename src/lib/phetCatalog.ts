@@ -181,15 +181,25 @@ export function getPhetEmbedUrl(slug: string): string {
   return VERIFIED_PHET_URLS[slug] ?? `https://phet.colorado.edu/sims/html/${slug}/latest/${slug}_all.html?locale=en`;
 }
 
+/** Whole words only (with an optional plural), so "addition" never matches "ion" nor "graph" "ph". */
+const hasKeyword = (text: string, kw: string): boolean =>
+  new RegExp(`(?<![a-z0-9])${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:s|es)?(?![a-z0-9])`).test(text);
+
+/** Everyday words that also name a lab topic ("base case", "product rule"): never enough on their own. */
+const AMBIGUOUS = new Set([
+  "base", "product", "current", "resistance", "period", "series", "parallel", "charge",
+  "potential", "spring", "solid", "gas", "pressure", "constructive", "destructive", "mirror",
+]);
+
 export function matchPhetFromText(text: string): PhetSim | null {
   const lower = text.toLowerCase();
   let best: { sim: PhetSim; score: number } | null = null;
   for (const sim of PHET_CATALOG) {
     let score = 0;
     for (const kw of sim.keywords) {
-      if (lower.includes(kw)) score += kw.includes(" ") ? 2 : 1;
+      if (hasKeyword(lower, kw)) score += AMBIGUOUS.has(kw) ? 0.5 : kw.includes(" ") ? 2 : 1;
     }
-    if (score > 0 && (!best || score > best.score)) {
+    if (score >= 1 && (!best || score > best.score)) {
       best = { sim, score };
     }
   }

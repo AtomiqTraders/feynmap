@@ -34,14 +34,14 @@ export async function speakAsMilo(
     });
     if (!res.ok) throw new Error("Edge TTS unavailable");
     const arr = await res.arrayBuffer();
-    if (ac.signal.aborted) return;
+    if (ac.signal.aborted) { onState?.("idle"); return; }
 
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === "suspended") await audioCtx.resume();
 
     const decoded = await audioCtx.decodeAudioData(arr.slice(0));
-    if (ac.signal.aborted) return;
+    if (ac.signal.aborted) { onState?.("idle"); return; }
 
     const src = audioCtx.createBufferSource();
     src.buffer = decoded;

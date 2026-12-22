@@ -28,6 +28,7 @@ function extractJson<T>(raw: string): T {
 async function runGemini<T>(
   systemInstruction: string,
   userPrompt: string,
+  deadline: number,
   image?: VisionImage
 ): Promise<{ data: T; model: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -36,6 +37,7 @@ async function runGemini<T>(
   let lastErr = "Gemini failed";
 
   for (const model of GEMINI_CASCADE) {
+    if (Date.now() > deadline) throw new Error(`${lastErr} (out of time)`);
     try {
       const contents = image
         ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }, userPrompt]
@@ -43,7 +45,7 @@ async function runGemini<T>(
       const res = await ai.models.generateContent({
         model,
         contents,
-        config: { systemInstruction, temperature: 0.25, responseMimeType: "application/json" },
+        config: { systemInstruction, temperature: 0.25, responseMimeType: "application/json", abortSignal: AbortSignal.timeout(15000) },
       });
       const raw = res.text?.trim() ?? "";
       if (!raw) throw new Error("Empty response");
@@ -82,6 +84,7 @@ async function runOpenAICompat<T>(
   provider: Exclude<Provider, "gemini">,
   systemInstruction: string,
   userPrompt: string,
+  deadline: number,
   image?: VisionImage
 ): Promise<{ data: T; model: string }> {
   const cfg = OAI_CFG[provider];
@@ -91,8 +94,9 @@ async function runOpenAICompat<T>(
   let lastErr = `${provider} failed`;
 
   for (const model of models) {
+    if (Date.now() > deadline) throw new Error(`${lastErr} (out of time)`);
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 22000);
+    const timer = setTimeout(() => ac.abort(), 15000);
     try {
       const userContent = image
         ? [
@@ -143,11 +147,13 @@ async function runCascade<T>(
   image?: VisionImage
 ): Promise<{ data: T; model: string }> {
   const errors: string[] = [];
+  // No new attempt starts after this, so an answer or a clean error arrives inside maxDuration.
+  const deadline = Date.now() + 42_000;
   for (const p of order) {
     try {
       return p === "gemini"
-        ? await runGemini<T>(systemInstruction, userPrompt, image)
-        : await runOpenAICompat<T>(p, systemInstruction, userPrompt, image);
+        ? await runGemini<T>(systemInstruction, userPrompt, deadline, image)
+        : await runOpenAICompat<T>(p, systemInstruction, userPrompt, deadline, image);
     } catch (err) {
       errors.push(err instanceof Error ? err.message : String(err));
     }

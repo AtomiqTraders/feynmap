@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateStructuredJson } from "@/lib/aiRouter";
+import { clip, fail, guard, LIMITS } from "@/lib/apiGuard";
 import { getPhetBySlug, matchPhetFromText, PHET_CATALOG } from "@/lib/phetCatalog";
 import { LearnMode, LearnRoadmap, LearnStage, LearnStep } from "@/lib/learn";
 
@@ -54,7 +55,11 @@ const makeId = (p: string, s: string) => {
   return `${p}-${h.toString(36)}-${Date.now().toString(36).slice(-4)}`;
 };
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
+  const blocked = guard(req, "ai", 40);
+  if (blocked) return blocked;
   try {
     const body = (await req.json()) as {
       topic?: string;
@@ -63,10 +68,10 @@ export async function POST(req: Request) {
       targetDepth?: string;
     };
 
-    const topic = body.topic?.trim() || "";
+    const topic = clip(body.topic, LIMITS.topic);
     const mode: LearnMode = body.mode === "school" ? "school" : "self-learner";
-    const gradeLevel = body.gradeLevel?.trim() || "";
-    const targetDepth = body.targetDepth?.trim() || "";
+    const gradeLevel = clip(body.gradeLevel, LIMITS.short);
+    const targetDepth = clip(body.targetDepth, LIMITS.short);
 
     if (!topic) {
       return NextResponse.json({ error: "Enter a topic first." }, { status: 400 });
@@ -140,6 +145,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ roadmap, modelUsed: model });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed." }, { status: 500 });
+    return fail("learn", err, "Could not build that roadmap right now. Please try again.");
   }
 }
