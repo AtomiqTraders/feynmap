@@ -7,10 +7,12 @@ const STACK_PILLS = [
   "Next.js 15",
   "Tailwind v4",
   "React Flow",
-  "Gemini Flash (DAGs)",
-  "Groq LPU (Milo)",
-  "20 PhET HTML5 Sims",
-  "Keyless YouTube API",
+  "4-Provider AI Cascade",
+  "Photo-to-Map Vision",
+  "Voice Milo (Whisper + Edge TTS)",
+  "23 Free STEM Labs",
+  "Learn & Build Blueprints",
+  "Cross-Tab Job Store",
   "Standalone PWA",
 ];
 
@@ -112,8 +114,7 @@ export default function BuilderPage() {
               FeynMap Architecture
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-              Designed for ConstructEd 2026 to run smoothly on phones, tablets,
-              laptops, and large monitors with zero single-API bottlenecks.
+              Built by Grimm to run smoothly on phones, tablets, laptops, and large monitors with 4-provider failover, cross-tab background jobs, and zero single-API bottlenecks.
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -130,7 +131,7 @@ export default function BuilderPage() {
 
           <div className="rounded-2xl border-[3px] border-[#FFC119] bg-[var(--bg-surface)] p-5">
             <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
-              For ConstructEd Judges
+              Evaluation & Benchmarks
             </p>
             <h3 className="mt-1 font-display text-base font-extrabold">
               Inspect the 15-Case Live Audit
