@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { fail, guard } from "@/lib/apiGuard";
 import { GEMINI_CASCADE } from "@/lib/aiRouter";
 
 export const runtime = "nodejs";
@@ -59,7 +60,7 @@ async function runGeminiAudio(buf: Buffer, mime: string, hint: string): Promise<
       const res = await ai.models.generateContent({
         model,
         contents: [{ inlineData: { mimeType: mime, data: b64 } }, prompt],
-        config: { temperature: 0 },
+        config: { temperature: 0, abortSignal: AbortSignal.timeout(15000) },
       });
       const text = (res.text || "").trim();
       if (text) return { text, model: `gemini:${model}` };
@@ -70,7 +71,11 @@ async function runGeminiAudio(buf: Buffer, mime: string, hint: string): Promise<
   throw new Error(lastErr);
 }
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
+  const blocked = guard(req, "stt", 25);
+  if (blocked) return blocked;
   try {
     const form = await req.formData();
     const file = form.get("file");
@@ -97,9 +102,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ text: g.text, engine: g.model });
     }
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "STT failed" },
-      { status: 502 }
-    );
+    return fail("stt", err, "Could not transcribe that clip.");
   }
 }

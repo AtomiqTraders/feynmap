@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clip, guard } from "@/lib/apiGuard";
 import type { VideoResource } from "@/lib/demoVideos";
 
 function extractVideoRenderers(html: string): VideoResource[] {
@@ -56,8 +57,10 @@ function extractVideoRenderers(html: string): VideoResource[] {
 }
 
 export async function GET(req: Request) {
+  const blocked = guard(req, "videos", 90);
+  if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
-  const q = searchParams.get("q")?.trim() || "";
+  const q = clip(searchParams.get("q"), 160);
   if (!q) {
     return NextResponse.json({ videos: [], searchUrl: "https://www.youtube.com" });
   }
@@ -65,11 +68,8 @@ export async function GET(req: Request) {
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-
     const res = await fetch(`${searchUrl}&hl=en`, {
-      signal: controller.signal,
+      signal: AbortSignal.timeout(4500),
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
@@ -78,7 +78,6 @@ export async function GET(req: Request) {
       },
       next: { revalidate: 3600 },
     });
-    clearTimeout(timer);
 
     if (!res.ok) {
       return NextResponse.json({ videos: [], searchUrl });

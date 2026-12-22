@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateStructuredJson } from "@/lib/aiRouter";
+import { clip, fail, guard, LIMITS } from "@/lib/apiGuard";
 import { PrereqNode, TeachResponse } from "@/lib/types";
 
 interface TeachTurn {
@@ -33,7 +34,15 @@ Return STRICT JSON matching this exact shape:
   "masteryScore": integer 0 to 100
 }`;
 
+const isTrue = (v: unknown) => v === true || (typeof v === "string" && v.trim().toLowerCase() === "true");
+const phrases = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 4) : [];
+
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
+  const blocked = guard(req, "ai", 40);
+  if (blocked) return blocked;
   try {
     const body = (await req.json()) as {
       node?: PrereqNode;
@@ -42,10 +51,10 @@ export async function POST(req: Request) {
       history?: TeachTurn[];
     };
 
-    const node = body.node;
-    const gradeLevel = body.gradeLevel?.trim() || "";
-    const explanation = body.explanation?.trim() || "";
-    const history = Array.isArray(body.history) ? body.history : [];
+    const node = body.node && typeof body.node === "object" ? body.node : null;
+    const gradeLevel = clip(body.gradeLevel, LIMITS.short);
+    const explanation = clip(body.explanation, LIMITS.text);
+    const history = Array.isArray(body.history) ? body.history.slice(-LIMITS.turns) : [];
 
     if (!node || !explanation) {
       return NextResponse.json(
@@ -55,15 +64,15 @@ export async function POST(req: Request) {
     }
 
     const transcript = history
-      .map((t) => `${t.role === "student" ? "Teacher" : "Milo"}: ${t.text}`)
+      .map((t) => `${t?.role === "student" ? "Teacher" : "Milo"}: ${clip(t?.text, LIMITS.text)}`)
       .join("\n");
 
     const userPrompt = [
       `Learner Grade / Standard / Level: ${gradeLevel || "Match the simplicity of the concept itself"}`,
-      `Concept: ${node.label} — ${node.summary}`,
-      `Milo's starting misconception: ${node.miloBelief}`,
-      `Transfer problem Milo must test the explanation on: ${node.transferProblem}`,
-      `Core principle needed to pass: ${node.expectedPrinciple}`,
+      `Concept: ${clip(node.label, LIMITS.node)} — ${clip(node.summary, LIMITS.node)}`,
+      `Milo's starting misconception: ${clip(node.miloBelief, LIMITS.node)}`,
+      `Transfer problem Milo must test the explanation on: ${clip(node.transferProblem, LIMITS.node)}`,
+      `Core principle needed to pass: ${clip(node.expectedPrinciple, LIMITS.node)}`,
       transcript ? `Previous dialogue:\n${transcript}` : "",
       `Teacher's latest explanation to Milo:\n${explanation}`,
     ]
@@ -76,30 +85,27 @@ export async function POST(req: Request) {
       "groq"
     );
 
+    // Models sometimes send "false" as text, and Boolean("false") is true.
+    const passed = isTrue(data.transferPassed);
+    const score = Number(data.masteryScore);
     const safeResponse: TeachResponse = {
-      miloReply: data.miloReply || "Thanks for walking me through that!",
-      transferAttempt: data.transferAttempt || "",
-      transferPassed: Boolean(data.transferPassed),
-      failureTrace: data.transferPassed ? null : data.failureTrace || null,
+      miloReply: clip(data.miloReply, 2000) || "Thanks for walking me through that!",
+      transferAttempt: clip(data.transferAttempt, 2000),
+      transferPassed: passed,
+      failureTrace: passed ? null : clip(data.failureTrace, 600) || null,
       diff: {
-        understood: Array.isArray(data.diff?.understood) ? data.diff.understood : [],
-        missing: Array.isArray(data.diff?.missing) ? data.diff.missing : [],
-        contradictions: Array.isArray(data.diff?.contradictions)
-          ? data.diff.contradictions
-          : [],
+        understood: phrases(data.diff?.understood),
+        missing: phrases(data.diff?.missing),
+        contradictions: phrases(data.diff?.contradictions),
       },
-      masteryScore:
-        typeof data.masteryScore === "number"
-          ? Math.max(0, Math.min(100, Math.round(data.masteryScore)))
-          : data.transferPassed
-          ? 92
-          : 55,
+      masteryScore: Number.isFinite(score) && data.masteryScore !== null
+        ? Math.max(0, Math.min(100, Math.round(score)))
+        : passed ? 92 : 55,
       modelUsed: model,
     };
 
     return NextResponse.json(safeResponse);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Teach-back failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return fail("teach", err, "Milo lost his train of thought. Please try again.");
   }
 }

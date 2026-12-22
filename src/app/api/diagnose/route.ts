@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateStructuredJson } from "@/lib/aiRouter";
-import { getPhetBySlug, matchPhetFromText, PHET_CATALOG } from "@/lib/phetCatalog";
-import { DiagnosisResult } from "@/lib/types";
+import { clip, fail, guard, LIMITS } from "@/lib/apiGuard";
+import { normalizeDiagnosis } from "@/lib/diagnosis";
+import { matchPhetFromText, PHET_CATALOG } from "@/lib/phetCatalog";
 
 const PHET_SLUG_LIST = PHET_CATALOG.map((s) => `${s.slug} (${s.title})`).join(", ");
 
@@ -64,7 +65,11 @@ Rules:
 - Levels must progress cleanly from 0 to 1 or 2.
 - Every edge source and target must exist in nodes[].`;
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
+  const blocked = guard(req, "ai", 40);
+  if (blocked) return blocked;
   try {
     const body = (await req.json()) as {
       subject?: string;
@@ -73,10 +78,10 @@ export async function POST(req: Request) {
       studentWork?: string;
     };
 
-    const subject = body.subject?.trim() || "General";
-    const gradeLevel = body.gradeLevel?.trim() || "";
-    const problem = body.problem?.trim() || "";
-    const studentWork = body.studentWork?.trim() || "";
+    const subject = clip(body.subject, LIMITS.short) || "General";
+    const gradeLevel = clip(body.gradeLevel, LIMITS.short);
+    const problem = clip(body.problem, LIMITS.text);
+    const studentWork = clip(body.studentWork, LIMITS.text);
 
     if (!studentWork) {
       return NextResponse.json(
@@ -94,38 +99,28 @@ export async function POST(req: Request) {
       `Student Work / Explanation:\n${studentWork}`,
     ].join("\n\n");
 
-    const { data, model } = await generateStructuredJson<DiagnosisResult>(
+    const { data, model } = await generateStructuredJson<unknown>(
       SYSTEM_PROMPT,
       userPrompt,
       "gemini"
     );
 
-    if (!Array.isArray(data.nodes) || data.nodes.length === 0) {
-      throw new Error("Model returned an empty prerequisite graph.");
-    }
+    const map = normalizeDiagnosis(data);
+    if (!map) throw new Error(`${model} returned no usable nodes`);
 
-    const validTopPhet =
-      getPhetBySlug(data.recommendedPhetSlug)?.slug ??
-      matchPhetFromText(`${subject} ${problem} ${studentWork} ${data.targetConcept}`)?.slug ??
+    const labSlug =
+      map.recommendedPhetSlug ??
+      matchPhetFromText(`${subject} ${problem} ${studentWork} ${map.targetConcept}`)?.slug ??
       null;
 
-    const normalizedNodes = data.nodes.map((node) => {
-      const nodePhet = getPhetBySlug(node.phetSlug)?.slug ?? validTopPhet;
-      return {
-        ...node,
-        phetSlug: nodePhet,
-      };
-    });
-
     return NextResponse.json({
-      ...data,
+      ...map,
       gradeLevel: gradeLevel || undefined,
-      recommendedPhetSlug: validTopPhet,
-      nodes: normalizedNodes,
+      recommendedPhetSlug: labSlug,
+      nodes: map.nodes.map((node) => ({ ...node, phetSlug: node.phetSlug ?? labSlug })),
       modelUsed: model,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Diagnosis failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return fail("diagnose", err, "Could not trace that one right now. Please try again.");
   }
 }

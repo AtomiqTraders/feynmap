@@ -1,4 +1,5 @@
 import { DEMO_CASES } from "./demos";
+import { normalizeDiagnosis } from "./diagnosis";
 import { DiagnosisResult, NodeStatus, PrereqNode } from "./types";
 
 const STORAGE_KEY = "feynmap-active-session-v1";
@@ -42,14 +43,15 @@ export function loadSession(): StudySession {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultSession();
     const parsed = JSON.parse(raw) as Partial<StudySession>;
-    if (!parsed?.diagnosis?.nodes?.length) return getDefaultSession();
-    const problem = parsed.problem ?? parsed.diagnosis.targetConcept;
+    const diagnosis = normalizeDiagnosis(parsed?.diagnosis);
+    if (!diagnosis) return getDefaultSession();
+    const problem = parsed.problem ?? diagnosis.targetConcept;
     return {
-      id: parsed.id || makeSessionId(parsed.diagnosis as DiagnosisResult, problem),
-      gradeLevel: parsed.gradeLevel ?? parsed.diagnosis?.gradeLevel ?? "",
+      id: parsed.id || makeSessionId(diagnosis, problem),
+      gradeLevel: parsed.gradeLevel ?? diagnosis.gradeLevel ?? "",
       problem,
       studentWork: parsed.studentWork ?? "",
-      diagnosis: parsed.diagnosis as DiagnosisResult,
+      diagnosis,
       repairedIds: Array.isArray(parsed.repairedIds) ? parsed.repairedIds : [],
       updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : Date.now(),
     };
@@ -64,7 +66,11 @@ export function loadJournal(): StudySession[] {
     const raw = window.localStorage.getItem(JOURNAL_KEY);
     if (!raw) return [];
     const list = JSON.parse(raw) as StudySession[];
-    return Array.isArray(list) ? list.filter((s) => s?.diagnosis?.nodes?.length) : [];
+    if (!Array.isArray(list)) return [];
+    return list.flatMap((s) => {
+      const diagnosis = normalizeDiagnosis(s?.diagnosis);
+      return diagnosis ? [{ ...s, diagnosis, repairedIds: Array.isArray(s.repairedIds) ? s.repairedIds : [] }] : [];
+    });
   } catch {
     return [];
   }

@@ -40,16 +40,21 @@ export function MiloVoiceMic({
   const recRef = useRef<{ stop: () => void } | null>(null);
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const goneRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const clearTimer = () => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   };
 
-  useEffect(() => () => {
-    clearTimer();
-    try { recRef.current?.stop(); } catch {}
-    try { mediaRef.current?.stop(); } catch {}
+  useEffect(() => {
+    goneRef.current = false;
+    return () => {
+      goneRef.current = true;
+      clearTimer();
+      try { recRef.current?.stop(); } catch {}
+      try { mediaRef.current?.stop(); } catch {}
+    };
   }, []);
 
   const startBrowserFallback = () => {
@@ -91,6 +96,7 @@ export function MiloVoiceMic({
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
+      if (goneRef.current) { stream.getTracks().forEach((t) => t.stop()); return; }
       const chosenMime = pickAudioMime();
       const mr = makeRecorder(stream, chosenMime);
       chunksRef.current = [];
@@ -100,6 +106,8 @@ export function MiloVoiceMic({
       mr.onstop = async () => {
         clearTimer();
         stream.getTracks().forEach((t) => t.stop());
+        // Left the page mid-recording: drop the clip, never upload it.
+        if (goneRef.current) return;
         const finalMime = mr.mimeType || chosenMime || "audio/webm";
         const ext = finalMime.includes("mp4") ? "m4a" : finalMime.includes("ogg") ? "ogg" : "webm";
         const blob = new Blob(chunksRef.current, { type: finalMime });
