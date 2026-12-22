@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Mail, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { DemoFilm } from "@/components/DemoFilm";
 import { BUILDER_PROFILE, BUILDER_SOCIALS } from "@/lib/builder";
 
 const STACK_PILLS = [
@@ -54,6 +55,8 @@ export default function BuilderPage() {
               </span>
             </div>
           </div>
+
+          <DemoFilm />
 
           <div>
             <p className="mb-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
